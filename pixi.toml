@@ -1261,7 +1261,7 @@ config-asan = { cmd = """
         -DCMAKE_BUILD_TYPE=RelWithDebInfo \
         -DCMAKE_PREFIX_PATH=$CONDA_PREFIX \
         -DDART_DISABLE_COMPILER_CACHE=$DART_DISABLE_COMPILER_CACHE \
-        -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer" \
+        -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer -ffp-contract=on" \
         -DCMAKE_C_FLAGS="-fsanitize=address -fno-omit-frame-pointer" \
         -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address" \
         -DCMAKE_SHARED_LINKER_FLAGS="-fsanitize=address" \
