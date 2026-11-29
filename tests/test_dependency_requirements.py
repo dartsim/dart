@@ -2975,11 +2975,14 @@ def test_fetched_fcl_is_patched_staged_and_found_first_when_installed(
     deps = tmp_path / "deps"
     deps.mkdir()
     octree = "NOT FCL_WITH_OCTOMAP AND NOT DEFINED octomap_DIR"
+    caller_rpath = ""
+    rpath = "@loader_path" if sys.platform == "darwin" else "$ORIGIN"
     if octomap:
         config_package(deps, "octomap", "1.10.1", "octomap")
         octomap_dir = (deps / "prefix/lib/cmake/octomap").as_posix()
         octree = f'FCL_WITH_OCTOMAP AND octomap_DIR STREQUAL "{octomap_dir}"'
-    rpath = "@loader_path" if sys.platform == "darwin" else "$ORIGIN"
+        caller_rpath = (deps / "prefix/lib").as_posix()
+        rpath += f";{caller_rpath}"
     fcl = tmp_path / "fcl-src"
     fcl_stand_in(
         fcl,
@@ -3064,6 +3067,7 @@ def test_fetched_fcl_is_patched_staged_and_found_first_when_installed(
         "-DCMAKE_CXX_COMPILER_TARGET=dart-fixture-target",
         "-DCMAKE_CXX_COMPILER_ARG1=--dart-fixture-arg",
         "-DCMAKE_BUILD_TYPE=Release",
+        f"-DCMAKE_INSTALL_RPATH={caller_rpath}",
         "-DCMAKE_CXX_FLAGS_RELEASE=-DDART_FIXTURE_RELEASE",
         "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--dart-fixture",
         "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
