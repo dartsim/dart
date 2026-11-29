@@ -160,12 +160,15 @@ void sdfResourceNormalizeDirection(const sdf::ElementPtr& element)
   if (scale == 0.0)
     throw std::invalid_argument("<" + element->GetName() + "> must be nonzero");
   // Let sdformat normalize ordinary directions without changing their rounding.
-  double squaredNorm = 0.0;
-  for (const auto value : values)
-    squaredNorm += value * value;
-  if (std::isfinite(squaredNorm)
-      && !gz::math::equal(std::sqrt(squaredNorm), 0.0))
-    return;
+  // Leave headroom for three squared terms under either contraction mode.
+  const double maxScale = std::sqrt(std::numeric_limits<double>::max() / 4.0);
+  if (scale <= maxScale) {
+    double squaredNorm = 0.0;
+    for (const auto value : values)
+      squaredNorm += value * value;
+    if (!gz::math::equal(std::sqrt(squaredNorm), 0.0))
+      return;
+  }
   double norm = 0.0;
   for (auto& value : values) {
     value /= scale;

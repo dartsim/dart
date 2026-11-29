@@ -319,8 +319,10 @@ jobs:
         id: build
         run: |
           # Later config/config-py tasks preserve unity in the CMake cache.
+          # Keep FMA within expressions for the GJK bitwise parity check.
           ulimit -c 0
-          pixi run config -- -DCMAKE_UNITY_BUILD=ON -DDART_BUILD_GUI=ON
+          pixi run config -- -DCMAKE_UNITY_BUILD=ON -DDART_BUILD_GUI=ON \
+            -DCMAKE_CXX_FLAGS=-ffp-contract=on
           DART_VERBOSE=ON \
           pixi run test-all
 
@@ -494,6 +496,8 @@ jobs:
           version: "2"
 
       - name: Build and test with Eigen over-alignment
+        env:
+          CMAKE_CXX_FLAGS: -ffp-contract=on
         run: |
           DART_VERBOSE=ON \
           pixi run test-eigen-overalignment
