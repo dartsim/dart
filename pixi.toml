@@ -1182,6 +1182,8 @@ patch-gz-physics = { cmd = """
   "download-gz",
 ] }
 
+# Disable floating-point contraction in this test build so the 2D float
+# joint test and its mock plugin agree at the upstream tolerance with FMA.
 config-gz = { cmd = """
     cmake \
         -G Ninja \
@@ -1190,7 +1192,7 @@ config-gz = { cmd = """
         -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_PREFIX_PATH=$CONDA_PREFIX \
-        -DCMAKE_CXX_FLAGS=-I$PWD/.deps/gz-physics/test/gtest_vendor/include \
+        -DCMAKE_CXX_FLAGS="-I$PWD/.deps/gz-physics/test/gtest_vendor/include -ffp-contract=off" \
         -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES:FILEPATH=$PWD/cmake/gz_force_vendor_gtest.cmake \
         -DBUILD_TESTING=ON
 """, depends-on = [
