@@ -25,6 +25,12 @@ errors safely.
     still fails to load. URDF 1.0 files load as before.
     [#3948](https://github.com/dartsim/dart/pull/3948)
 
+* Build
+
+  * Fix the GCC 15 Release build with AVX enabled when compiling contact
+    inverse dynamics.
+    [#3999](https://github.com/dartsim/dart/pull/3999)
+
 ### [DART 6.20.3 (2026-10-24)](https://github.com/dartsim/dart/milestone/108?closed=1)
 
 DART 6.20.3 is a patch release on the DART 6 line. It fixes contacts for small
