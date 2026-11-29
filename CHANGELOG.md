@@ -2,7 +2,12 @@
 
 ## DART 6
 
-### [DART 6.20.4 (Unreleased)](https://github.com/dartsim/dart/milestone/109)
+### [DART 6.20.4 (2026-11-29)](https://github.com/dartsim/dart/milestone/109?closed=1)
+
+DART 6.20.4 prevents memory corruption when a voxel-grid occupancy update
+encounters a very long ray. The Linux dartpy wheels now use urdfdom 6.0.1,
+load URDF 1.1 and 1.2 files that use supported geometry, and report parser
+errors safely.
 
 * Dynamics
 
@@ -10,7 +15,7 @@
     long rays or point clouds containing them. Rays that cross more than
     about 100,000 voxels are skipped with a warning (their endpoints are not
     marked occupied), and the other points of a cloud are still inserted.
-    [#3859](https://github.com/dartsim/dart/pull/3859)
+    [#3947](https://github.com/dartsim/dart/pull/3947)
 
 * Python
 
@@ -18,7 +23,7 @@
     longer treat URDF text as a printf format string, and files that declare
     URDF 1.1 or 1.2 load; geometry DART does not support, such as capsules,
     still fails to load. URDF 1.0 files load as before.
-    [#3887](https://github.com/dartsim/dart/pull/3887)
+    [#3948](https://github.com/dartsim/dart/pull/3948)
 
 ### [DART 6.20.3 (2026-10-24)](https://github.com/dartsim/dart/milestone/108?closed=1)
 
