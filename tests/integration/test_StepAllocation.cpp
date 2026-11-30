@@ -1529,8 +1529,22 @@ TEST(StepAllocation, MetaSkeletonDofAccessorsHaveNoOperatorNewAllocations)
 // so this needs the raw counter).
 TEST(StepAllocation, MetaSkeletonDofStateGettersIntoBufferDoNotAllocate)
 {
-  if (!dart::test::ScopedRawHeapAllocationCounter::isAvailable())
-    GTEST_SKIP() << dart::test::ScopedRawHeapAllocationCounter::skipReason();
+  auto emptySkeleton = dart::dynamics::Skeleton::create();
+  Eigen::VectorXd emptyBuffer = Eigen::VectorXd::Ones(3);
+  emptySkeleton->getCommands(emptyBuffer);
+  EXPECT_EQ(emptyBuffer.size(), 0);
+  emptyBuffer = Eigen::VectorXd::Ones(3);
+  emptySkeleton->getPositions(emptyBuffer);
+  EXPECT_EQ(emptyBuffer.size(), 0);
+  emptyBuffer = Eigen::VectorXd::Ones(3);
+  emptySkeleton->getVelocities(emptyBuffer);
+  EXPECT_EQ(emptyBuffer.size(), 0);
+  emptyBuffer = Eigen::VectorXd::Ones(3);
+  emptySkeleton->getAccelerations(emptyBuffer);
+  EXPECT_EQ(emptyBuffer.size(), 0);
+  emptyBuffer = Eigen::VectorXd::Ones(3);
+  emptySkeleton->getForces(emptyBuffer);
+  EXPECT_EQ(emptyBuffer.size(), 0);
 
   auto skeleton = dart::dynamics::Skeleton::create();
   skeleton->createJointAndBodyNodePair<dart::dynamics::FreeJoint>();
@@ -1558,9 +1572,14 @@ TEST(StepAllocation, MetaSkeletonDofStateGettersIntoBufferDoNotAllocate)
   EXPECT_EQ(accelerations, skeleton->getAccelerations());
   EXPECT_EQ(forces, skeleton->getForces());
 
+  if (!dart::test::ScopedRawHeapAllocationCounter::isAvailable()) {
+    GTEST_SKIP() << dart::test::ScopedRawHeapAllocationCounter::skipReason();
+  }
+
   dart::test::ScopedHeapAllocationCounter globalCounter;
   dart::test::ScopedRawHeapAllocationCounter rawCounter;
   for (int i = 0; i < 10; ++i) {
+    emptySkeleton->getPositions(emptyBuffer);
     skeleton->getCommands(commands);
     skeleton->getPositions(positions);
     skeleton->getVelocities(velocities);
@@ -1571,10 +1590,13 @@ TEST(StepAllocation, MetaSkeletonDofStateGettersIntoBufferDoNotAllocate)
   rawCounter.stop();
 
   EXPECT_EQ(globalCounter.allocationCount(), 0u);
-  if (!rawCounter.skipped()) {
-    EXPECT_EQ(rawCounter.allocationCount(), 0u);
-  }
+  EXPECT_EQ(rawCounter.allocationCount(), 0u);
+  EXPECT_EQ(emptyBuffer.size(), 0);
+  // Default FORCE actuators alias command to force.
+  EXPECT_EQ(commands, 4.0 * values);
   EXPECT_EQ(positions, values);
+  EXPECT_EQ(velocities, 2.0 * values);
+  EXPECT_EQ(accelerations, 3.0 * values);
   EXPECT_EQ(forces, 4.0 * values);
 }
 

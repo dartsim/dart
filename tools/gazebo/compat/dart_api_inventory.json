@@ -8232,6 +8232,13 @@
               "const": true,
               "signature": "Eigen :: VectorXd getPositions ( const std :: vector < std :: size_t > & _indices ) const",
               "virtual": false
+            },
+            {
+              "access": "public",
+              "class": "dart::dynamics::MetaSkeleton",
+              "const": true,
+              "signature": "void getPositions ( Eigen :: VectorXd & positions ) const",
+              "virtual": false
             }
           ],
           "examples": [
