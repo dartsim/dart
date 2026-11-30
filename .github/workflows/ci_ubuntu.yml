@@ -200,7 +200,9 @@ jobs:
         id: build
         run: |
           # Later config/config-py tasks preserve unity in the CMake cache.
-          pixi run config -- -DCMAKE_UNITY_BUILD=ON
+          # Keep FMA within expressions for the collision and solver checks.
+          pixi run config -- -DCMAKE_UNITY_BUILD=ON \
+            -DCMAKE_CXX_FLAGS=-ffp-contract=on
           DART_VERBOSE=ON \
           pixi run test-all
 

@@ -61,7 +61,9 @@ Eigen::Matrix3Xd computeConeGenerators(
     std::size_t numBasis)
 {
   if (frictionCoeff <= 0.0) {
-    return unitNormal;
+    Eigen::Matrix3Xd generators(3, 1);
+    generators.col(0) = unitNormal;
+    return generators;
   }
 
   const Eigen::Vector3d reference = std::abs(unitNormal.x()) < 0.9
