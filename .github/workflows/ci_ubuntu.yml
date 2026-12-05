@@ -270,7 +270,8 @@ jobs:
   # rebuild Release; the nightly coverage job is the Debug build.
   build:
     name: Release
-    runs-on: ubuntu-latest
+    # The legacy self-hosted runners also carry the ubuntu-latest label.
+    runs-on: ubuntu-26.04
     permissions:
       actions: write # Save compiler cache prunes superseded snapshots.
       contents: read
