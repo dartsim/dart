@@ -17,7 +17,8 @@ ACTION = yaml.load(
 )
 RELEASE = WORKFLOW["jobs"]["build"]
 ROUTING = (
-    "${{ github.repository == 'dartsim/dart' && github.ref == 'refs/heads/main'"
+    "${{ vars.DART_SELF_HOSTED_CPU_ENABLED == 'true'"
+    " && github.repository == 'dartsim/dart' && github.ref == 'refs/heads/main'"
     ' && contains(fromJSON(\'["push","schedule","workflow_dispatch"]\'),'
     " github.event_name) && 'dart-cpu' || 'ubuntu-latest' }}"
 )
@@ -30,7 +31,7 @@ def step(name_prefix):
 def test_release_routing_contract():
     # Static policy check; GitHub evaluates the expression (actionlint checks syntax).
     assert RELEASE["name"] == "Release"
-    assert RELEASE["runs-on"] == ROUTING
+    assert " ".join(RELEASE["runs-on"].split()) == ROUTING
     others = [j for k, j in WORKFLOW["jobs"].items() if k != "build"]
     assert all("dart-cpu" not in str(j.get("runs-on")) for j in others)
 

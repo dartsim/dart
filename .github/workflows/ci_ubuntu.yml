@@ -273,8 +273,12 @@ jobs:
   # rebuild Release; the nightly coverage job is the Debug build.
   build:
     name: Release
-    # Trusted main runs use the self-hosted CPU pool; PRs stay on hosted runners.
-    runs-on: ${{ github.repository == 'dartsim/dart' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && 'dart-cpu' || 'ubuntu-latest' }}
+    # Opt in only while the trusted CPU pool can accept main jobs.
+    runs-on: >-
+      ${{ vars.DART_SELF_HOSTED_CPU_ENABLED == 'true'
+          && github.repository == 'dartsim/dart' && github.ref == 'refs/heads/main'
+          && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name)
+          && 'dart-cpu' || 'ubuntu-latest' }}
     permissions:
       actions: write # Save compiler cache prunes superseded snapshots.
       contents: read
