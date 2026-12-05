@@ -75,9 +75,6 @@ jobs:
       - name: Test AI infrastructure
         run: pixi run test-ai-infra
 
-      - name: Test CPU runner policy
-        run: pixi run python -I scripts/run_pytest.py tests/test_ci_cpu_runner.py -q
-
       - name: Test wheel tooling
         run: pixi run test-wheel-tooling
 
@@ -273,8 +270,8 @@ jobs:
   # rebuild Release; the nightly coverage job is the Debug build.
   build:
     name: Release
-    # Trusted main runs use the self-hosted CPU pool; PRs stay on hosted runners.
-    runs-on: ${{ github.repository == 'dartsim/dart' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && 'dart-cpu' || 'ubuntu-latest' }}
+    # The legacy self-hosted runners also carry the ubuntu-latest label.
+    runs-on: ubuntu-26.04
     permissions:
       actions: write # Save compiler cache prunes superseded snapshots.
       contents: read
@@ -305,7 +302,6 @@ jobs:
           part: Release
 
       - uses: awalsh128/cache-apt-pkgs-action@v2.0.0
-        if: runner.environment == 'github-hosted'
         with:
           packages: libgl1-mesa-dev
           version: "2"
