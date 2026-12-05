@@ -2,6 +2,8 @@
 
 ## DART 6
 
+### [DART 6.20.5 (Unreleased)](https://github.com/dartsim/dart/milestone/110)
+
 ### [DART 6.20.4 (2026-11-29)](https://github.com/dartsim/dart/milestone/109?closed=1)
 
 DART 6.20.4 prevents memory corruption when a voxel-grid occupancy update
