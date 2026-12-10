@@ -48,7 +48,7 @@ jobs:
           pixi-bin-path: ${{ runner.temp }}/pixi/bin/pixi
 
       - name: Install system dependencies
-        uses: awalsh128/cache-apt-pkgs-action@v2.0.0
+        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
         with:
           packages: libgl1-mesa-dev
           version: "2"
