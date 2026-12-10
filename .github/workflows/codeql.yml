@@ -54,7 +54,7 @@ jobs:
 
       - name: Install system dependencies
         if: matrix.run_build
-        uses: awalsh128/cache-apt-pkgs-action@v2.0.0
+        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
         with:
           packages: libgl1-mesa-dev
           version: 1.0
