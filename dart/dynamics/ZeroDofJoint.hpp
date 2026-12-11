@@ -387,6 +387,12 @@ public:
   double getDampingCoefficient(std::size_t _index) const override;
 
   // Documentation inherited
+  void setArmature(std::size_t _index, double _armature) override;
+
+  // Documentation inherited
+  double getArmature(std::size_t _index) const override;
+
+  // Documentation inherited
   void setCoulombFriction(std::size_t _index, double _friction) override;
 
   // Documentation inherited

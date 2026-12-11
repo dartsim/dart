@@ -344,6 +344,13 @@ public:
   /// coordinate
   double getDampingCoefficient() const;
 
+  /// Set the armature of this generalized coordinate: an inertia added to it
+  /// only, such as the reflected inertia of a geared motor's rotor
+  void setArmature(double _armature);
+
+  /// Get the armature of this generalized coordinate
+  double getArmature() const;
+
   /// Set Coulomb friction force for this generalized coordinate
   void setCoulombFriction(double _friction);
 

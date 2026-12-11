@@ -506,6 +506,13 @@
               &dart::dynamics::detail::GenericJointUniqueProperties<           \
                   space>::mFrictions))                                         \
       .def_rw(                                                                 \
+          "mArmatures",                                                        \
+          &dart::dynamics::detail::GenericJointUniqueProperties<               \
+              space>::mArmatures,                                              \
+          dartnb::setterArgument(                                              \
+              &dart::dynamics::detail::GenericJointUniqueProperties<           \
+                  space>::mArmatures))                                         \
+      .def_rw(                                                                 \
           "mPreserveDofNames",                                                 \
           &dart::dynamics::detail::GenericJointUniqueProperties<               \
               space>::mPreserveDofNames,                                       \
@@ -1294,6 +1301,20 @@
           +[](const dart::dynamics::GenericJoint<space>* self,                 \
               std::size_t index) -> double {                                   \
             return self->getDampingCoefficient(index);                         \
+          },                                                                   \
+          nb::arg("index"))                                                    \
+      .def(                                                                    \
+          "setArmature",                                                       \
+          +[](dart::dynamics::GenericJoint<space>* self,                       \
+              size_t index,                                                    \
+              double armature) { self->setArmature(index, armature); },        \
+          nb::arg("index"),                                                    \
+          nb::arg("armature"))                                                 \
+      .def(                                                                    \
+          "getArmature",                                                       \
+          +[](const dart::dynamics::GenericJoint<space>* self,                 \
+              std::size_t index) -> double {                                   \
+            return self->getArmature(index);                                   \
           },                                                                   \
           nb::arg("index"))                                                    \
       .def(                                                                    \

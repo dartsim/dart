@@ -251,6 +251,7 @@ void GenericJoint<ConfigSpaceT>::setAspectProperties(
     setRestPosition(i, properties.mRestPositions[i]);
     setDampingCoefficient(i, properties.mDampingCoefficients[i]);
     setCoulombFriction(i, properties.mFrictions[i]);
+    setArmature(i, properties.mArmatures[i]);
   }
 }
 
@@ -1768,6 +1769,65 @@ Eigen::VectorXd GenericJoint<ConfigSpaceT>::getDampingCoefficients() const
 
 //==============================================================================
 template <class ConfigSpaceT>
+void GenericJoint<ConfigSpaceT>::setArmature(size_t index, double armature)
+{
+  if (index >= getNumDofs()) {
+    GenericJoint_REPORT_OUT_OF_RANGE(setArmature, index);
+    return;
+  }
+
+  if (!std::isfinite(armature) || armature < 0.0) {
+    DART_WARN(
+        "[GenericJoint] Invalid armature ({}) set for joint [{}]. Armature "
+        "must be finite and non-negative; it is clamped to 0.",
+        armature,
+        this->getName());
+    armature = 0.0;
+  }
+
+  GenericJoint_SET_IF_DIFFERENT(mArmatures[index], armature);
+  if (const auto skel = this->getSkeleton())
+    skel->incrementDeactivationStateVersion();
+
+  // The armature is part of the articulated inertia and the mass matrix.
+  if (this->mChildBodyNode)
+    this->mChildBodyNode->dirtyArticulatedInertia();
+}
+
+//==============================================================================
+template <class ConfigSpaceT>
+double GenericJoint<ConfigSpaceT>::getArmature(size_t index) const
+{
+  if (index >= getNumDofs()) {
+    GenericJoint_REPORT_OUT_OF_RANGE(getArmature, index);
+    return 0.0;
+  }
+
+  return Base::mAspectProperties.mArmatures[index];
+}
+
+//==============================================================================
+template <class ConfigSpaceT>
+void GenericJoint<ConfigSpaceT>::setArmatures(const Eigen::VectorXd& armatures)
+{
+  if (static_cast<size_t>(armatures.size()) != getNumDofs()) {
+    GenericJoint_REPORT_DIM_MISMATCH(setArmatures, armatures);
+    return;
+  }
+
+  for (auto i = 0u; i < getNumDofs(); ++i)
+    setArmature(i, armatures[i]);
+}
+
+//==============================================================================
+template <class ConfigSpaceT>
+Eigen::VectorXd GenericJoint<ConfigSpaceT>::getArmatures() const
+{
+  return Base::mAspectProperties.mArmatures;
+}
+
+//==============================================================================
+template <class ConfigSpaceT>
 void GenericJoint<ConfigSpaceT>::setCoulombFriction(
     size_t index, double friction)
 {
@@ -2209,7 +2269,10 @@ void GenericJoint<ConfigSpaceT>::updateInvProjArtInertiaDynamic(
 {
   // Projected articulated inertia
   const JacobianMatrix& Jacobian = getRelativeJacobianStatic();
-  const Matrix projAI = Jacobian.transpose() * artInertia * Jacobian;
+  Matrix projAI = Jacobian.transpose() * artInertia * Jacobian;
+
+  // Armature: inertia added to each degree of freedom
+  projAI += Base::mAspectProperties.mArmatures.asDiagonal();
 
   // Inversion of projected articulated inertia
   mInvProjArtInertia = math::inverse<ConfigSpaceT>(projAI);
@@ -2278,7 +2341,9 @@ void GenericJoint<ConfigSpaceT>::updateInvProjArtInertiaImplicitDynamic(
   const JacobianMatrix& Jacobian = getRelativeJacobianStatic();
   Matrix projAI = Jacobian.transpose() * artInertia * Jacobian;
 
-  // Add additional inertia for implicit damping and spring force
+  // Add the armature, and additional inertia for implicit damping and spring
+  // force
+  projAI += Base::mAspectProperties.mArmatures.asDiagonal();
   projAI += (timeStep * Base::mAspectProperties.mDampingCoefficients
              + timeStep * timeStep * Base::mAspectProperties.mSpringStiffnesses)
                 .asDiagonal();
@@ -2688,6 +2753,10 @@ void GenericJoint<ConfigSpaceT>::updateForceID(
 {
   this->mAspectState.mForces
       = getRelativeJacobianStatic().transpose() * bodyForce;
+
+  // Armature force
+  this->mAspectState.mForces += Base::mAspectProperties.mArmatures.cwiseProduct(
+      getAccelerationsStatic());
 
   // Implicit damping force:
   //   tau_d = -Kd * dq - Kd * h * ddq

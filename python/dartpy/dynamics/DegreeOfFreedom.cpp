@@ -453,6 +453,17 @@ void DegreeOfFreedom(nb::module_& m)
             return self->getDampingCoefficient();
           })
       .def(
+          "setArmature",
+          +[](dart::dynamics::DegreeOfFreedom* self, double _armature) {
+            self->setArmature(_armature);
+          },
+          nb::arg("armature"))
+      .def(
+          "getArmature",
+          +[](const dart::dynamics::DegreeOfFreedom* self) -> double {
+            return self->getArmature();
+          })
+      .def(
           "setCoulombFriction",
           +[](dart::dynamics::DegreeOfFreedom* self, double _friction) {
             self->setCoulombFriction(_friction);

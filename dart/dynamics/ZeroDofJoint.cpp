@@ -672,6 +672,18 @@ double ZeroDofJoint::getDampingCoefficient(std::size_t /*_index*/) const
 }
 
 //==============================================================================
+void ZeroDofJoint::setArmature(std::size_t /*_index*/, double /*_armature*/)
+{
+  // Do nothing
+}
+
+//==============================================================================
+double ZeroDofJoint::getArmature(std::size_t /*_index*/) const
+{
+  return 0.0;
+}
+
+//==============================================================================
 void ZeroDofJoint::setCoulombFriction(
     std::size_t /*_index*/, double /*_friction*/)
 {

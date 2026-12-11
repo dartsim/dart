@@ -246,6 +246,13 @@ MatrixXd DynamicsTest::getMassMatrix(dynamics::SkeletonPtr _skel)
         skelM(jIdx, kIdx) += M(j, k);
       }
     }
+
+    // Armature of the parent joint
+    dynamics::Joint* joint = body->getParentJoint();
+    for (std::size_t j = 0; j < joint->getNumDofs(); ++j) {
+      const int idx = joint->getIndexInSkeleton(j);
+      skelM(idx, idx) += joint->getArmature(j);
+    }
   }
 
   return skelM;
@@ -1621,6 +1628,7 @@ void DynamicsTest::compareEquationsOfMotion(const common::Uri& uri)
         for (std::size_t l = 0; l < localDof; ++l) {
           joint->setDampingCoefficient(l, Random::uniform(lbD, ubD));
           joint->setSpringStiffness(l, Random::uniform(lbK, ubK));
+          joint->setArmature(l, Random::uniform(0.0, 1.0));
 
           double lbRP = joint->getPositionLowerLimit(l);
           double ubRP = joint->getPositionUpperLimit(l);
@@ -2245,6 +2253,7 @@ void DynamicsTest::testImpulseBasedDynamics(const common::Uri& uri)
           if (ubRP > constantsd::pi())
             ubRP = constantsd::pi();
           joint->setPosition(l, Random::uniform(lbRP, ubRP));
+          joint->setArmature(l, Random::uniform(0.0, 1.0));
         }
       }
       //      skel->setPositions(VectorXd::Zero(dof));
