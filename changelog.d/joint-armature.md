@@ -6,3 +6,4 @@ Section: Dynamics
     dartpy. The armature is part of the forward and inverse dynamics, the mass
     matrix and the kinetic energy. It defaults to 0, which keeps the previous
     behavior.
+    [#4011](https://github.com/dartsim/dart/pull/4011)
