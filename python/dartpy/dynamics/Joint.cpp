@@ -970,6 +970,18 @@ void Joint(nb::module_& m)
           },
           nb::arg("index"))
       .def(
+          "setArmature",
+          +[](dart::dynamics::Joint* self, std::size_t index, double armature)
+              -> void { return self->setArmature(index, armature); },
+          nb::arg("index"),
+          nb::arg("armature"))
+      .def(
+          "getArmature",
+          +[](const dart::dynamics::Joint* self, std::size_t index) -> double {
+            return self->getArmature(index);
+          },
+          nb::arg("index"))
+      .def(
           "setCoulombFriction",
           +[](dart::dynamics::Joint* self, std::size_t index, double friction)
               -> void { return self->setCoulombFriction(index, friction); },

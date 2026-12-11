@@ -160,3 +160,24 @@ def test_BallJoint_positions_conversion():
 
 if __name__ == "__main__":
     pytest.main()
+
+
+def test_armature():
+    skel = dart.dynamics.Skeleton()
+    joint, body = skel.createRevoluteJointAndBodyNodePair()
+    body.setInertia(dart.dynamics.Inertia(1.0, [0, 0, 0], np.diag([0.1, 0.1, 0.1])))
+    joint.setAxis([0, 0, 1])
+    skel.setGravity([0, 0, 0])
+
+    assert joint.getArmature(0) == 0.0
+    joint.setArmature(0, 0.3)
+    assert joint.getArmature(0) == pytest.approx(0.3)
+    assert skel.getDof(0).getArmature() == pytest.approx(0.3)
+    skel.getDof(0).setArmature(0.4)
+    assert joint.getArmature(0) == pytest.approx(0.4)
+
+    # The armature adds to the mass matrix and slows the acceleration down.
+    assert skel.getMassMatrix()[0, 0] == pytest.approx(0.1 + 0.4)
+    joint.setForce(0, 1.0)
+    skel.computeForwardDynamics()
+    assert joint.getAcceleration(0) == pytest.approx(1.0 / (0.1 + 0.4))

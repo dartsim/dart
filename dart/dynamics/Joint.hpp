@@ -709,6 +709,16 @@ public:
   /// \param[in] _index Index of joint axis.
   virtual double getDampingCoefficient(std::size_t _index) const = 0;
 
+  /// Set the armature of a degree of freedom: an inertia added to that degree
+  /// of freedom only, such as the reflected inertia of a geared motor's rotor.
+  /// \param[in] _index Index of joint axis.
+  /// \param[in] _armature Armature (non-negative).
+  virtual void setArmature(std::size_t _index, double _armature) = 0;
+
+  /// Get the armature of a degree of freedom.
+  /// \param[in] _index Index of joint axis.
+  virtual double getArmature(std::size_t _index) const = 0;
+
   /// Set joint Coulomb friction force.
   /// \param[in] _index Index of joint axis.
   /// \param[in] _friction Joint Coulomb friction force given index.

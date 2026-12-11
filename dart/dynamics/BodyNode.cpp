@@ -2380,7 +2380,14 @@ double BodyNode::computeKineticEnergy() const
   const Eigen::Vector6d& V = getSpatialVelocity();
   const Eigen::Matrix6d& G = mAspectProperties.mInertia.getSpatialTensor();
 
-  return 0.5 * V.dot(G * V);
+  // Kinetic energy of the armature of the parent joint
+  double armatureEnergy = 0.0;
+  for (std::size_t i = 0; i < mParentJoint->getNumDofs(); ++i) {
+    const double dq = mParentJoint->getVelocity(i);
+    armatureEnergy += 0.5 * mParentJoint->getArmature(i) * dq * dq;
+  }
+
+  return 0.5 * V.dot(G * V) + armatureEnergy;
 }
 
 //==============================================================================
@@ -2602,6 +2609,10 @@ void BodyNode::aggregateMassMatrix(Eigen::MatrixXd& _MCol, std::size_t _col)
     std::size_t iStart = mParentJoint->getIndexInTree(0);
     _MCol.block(iStart, _col, dof, 1).noalias()
         = mParentJoint->getRelativeJacobian().transpose() * mM_F;
+    for (std::size_t i = 0; i < dof; ++i) {
+      _MCol(iStart + i, _col)
+          += mParentJoint->getArmature(i) * mParentJoint->getAcceleration(i);
+    }
   }
 }
 
@@ -2634,15 +2645,18 @@ void BodyNode::aggregateAugMassMatrix(
   if (dof > 0) {
     Eigen::MatrixXd K = Eigen::MatrixXd::Zero(dof, dof);
     Eigen::MatrixXd D = Eigen::MatrixXd::Zero(dof, dof);
+    Eigen::MatrixXd A = Eigen::MatrixXd::Zero(dof, dof);
     for (std::size_t i = 0; i < dof; ++i) {
       K(i, i) = mParentJoint->getSpringStiffness(i);
       D(i, i) = mParentJoint->getDampingCoefficient(i);
+      A(i, i) = mParentJoint->getArmature(i);
     }
 
     std::size_t iStart = mParentJoint->getIndexInTree(0);
 
     _MCol.block(iStart, _col, dof, 1).noalias()
         = mParentJoint->getRelativeJacobian().transpose() * mM_F
+          + A * mParentJoint->getAccelerations()
           + D * (_timeStep * mParentJoint->getAccelerations())
           + K * (_timeStep * _timeStep * mParentJoint->getAccelerations());
   }

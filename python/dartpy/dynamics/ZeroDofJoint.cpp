@@ -616,6 +616,18 @@ void ZeroDofJoint(nb::module_& m)
               -> double { return self->getDampingCoefficient(_index); },
           nb::arg("index"))
       .def(
+          "setArmature",
+          +[](dart::dynamics::ZeroDofJoint* self,
+              std::size_t _index,
+              double _armature) { self->setArmature(_index, _armature); },
+          nb::arg("index"),
+          nb::arg("armature"))
+      .def(
+          "getArmature",
+          +[](const dart::dynamics::ZeroDofJoint* self, std::size_t _index)
+              -> double { return self->getArmature(_index); },
+          nb::arg("index"))
+      .def(
           "setCoulombFriction",
           +[](dart::dynamics::ZeroDofJoint* self,
               std::size_t _index,

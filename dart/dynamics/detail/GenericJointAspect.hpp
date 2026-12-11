@@ -152,6 +152,10 @@ struct GenericJointUniqueProperties
   /// Joint Coulomb friction
   Vector mFrictions;
 
+  /// Joint armature: inertia added to each degree of freedom, typically the
+  /// reflected inertia of a geared motor's rotor
+  Vector mArmatures;
+
   /// True if the name of the corresponding DOF is not allowed to be
   /// overwritten
   BoolArray mPreserveDofNames;
@@ -182,7 +186,8 @@ struct GenericJointUniqueProperties
       const Vector& springStiffness = Vector::Zero(),
       const EuclideanPoint& restPosition = EuclideanPoint::Zero(),
       const Vector& dampingCoefficient = Vector::Zero(),
-      const Vector& coulombFrictions = Vector::Zero());
+      const Vector& coulombFrictions = Vector::Zero(),
+      const Vector& armatures = Vector::Zero());
 
   /// Copy constructor
   // Note: we only need this because VS2013 lacks full support for std::array
@@ -271,7 +276,8 @@ GenericJointUniqueProperties<ConfigSpaceT>::GenericJointUniqueProperties(
     const Vector& springStiffness,
     const EuclideanPoint& restPosition,
     const Vector& dampingCoefficient,
-    const Vector& coulombFrictions)
+    const Vector& coulombFrictions,
+    const Vector& armatures)
   : mPositionLowerLimits(positionLowerLimits),
     mPositionUpperLimits(positionUpperLimits),
     mInitialPositions(initialPositions),
@@ -285,7 +291,8 @@ GenericJointUniqueProperties<ConfigSpaceT>::GenericJointUniqueProperties(
     mSpringStiffnesses(springStiffness),
     mRestPositions(restPosition),
     mDampingCoefficients(dampingCoefficient),
-    mFrictions(coulombFrictions)
+    mFrictions(coulombFrictions),
+    mArmatures(armatures)
 {
   for (auto i = 0u; i < NumDofs; ++i) {
     mPreserveDofNames[i] = false;
@@ -310,7 +317,8 @@ GenericJointUniqueProperties<ConfigSpaceT>::GenericJointUniqueProperties(
     mSpringStiffnesses(_other.mSpringStiffnesses),
     mRestPositions(_other.mRestPositions),
     mDampingCoefficients(_other.mDampingCoefficients),
-    mFrictions(_other.mFrictions)
+    mFrictions(_other.mFrictions),
+    mArmatures(_other.mArmatures)
 {
   for (auto i = 0u; i < NumDofs; ++i) {
     mPreserveDofNames[i] = _other.mPreserveDofNames[i];
@@ -339,6 +347,7 @@ GenericJointUniqueProperties<ConfigSpaceT>::operator=(
     mRestPositions = other.mRestPositions;
     mDampingCoefficients = other.mDampingCoefficients;
     mFrictions = other.mFrictions;
+    mArmatures = other.mArmatures;
 
     for (auto i = 0u; i < NumDofs; ++i) {
       mPreserveDofNames[i] = other.mPreserveDofNames[i];
