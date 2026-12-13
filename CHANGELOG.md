@@ -4,6 +4,14 @@
 
 ### [DART 6.20.5 (Unreleased)](https://github.com/dartsim/dart/milestone/110)
 
+* Math
+
+  * Fix the loss of rotation accuracy for angles below 0.001 radians in
+    `expMapRot`, including small steps of ball and free joints. The Jacobian
+    and its time derivative now use matching small-angle series.
+    [#3981](https://github.com/dartsim/dart/issues/3981),
+    [#3982](https://github.com/dartsim/dart/pull/3982)
+
 ### [DART 6.20.4 (2026-11-29)](https://github.com/dartsim/dart/milestone/109?closed=1)
 
 DART 6.20.4 prevents memory corruption when a voxel-grid occupancy update
