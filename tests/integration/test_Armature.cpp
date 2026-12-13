@@ -32,6 +32,8 @@
 
 // Tests for the joint armature (inertia added to a degree of freedom).
 
+#include <dart/simulation/World.hpp>
+
 #include <dart/dynamics/BallJoint.hpp>
 #include <dart/dynamics/BodyNode.hpp>
 #include <dart/dynamics/EulerJoint.hpp>
@@ -40,6 +42,7 @@
 #include <dart/dynamics/PrismaticJoint.hpp>
 #include <dart/dynamics/RevoluteJoint.hpp>
 #include <dart/dynamics/Skeleton.hpp>
+#include <dart/dynamics/SoftBodyNode.hpp>
 #include <dart/dynamics/TranslationalJoint.hpp>
 #include <dart/dynamics/UniversalJoint.hpp>
 
@@ -134,6 +137,9 @@ TEST(JointArmature, Properties)
 
   auto clone = skel->cloneSkeleton();
   EXPECT_EQ(clone->getJoint(0)->getArmature(0), 0.25);
+  clone->getJoint(0)->setArmature(0, 0.75);
+  EXPECT_EQ(pair.first->getArmature(0), 0.25);
+  EXPECT_EQ(clone->getDof(0)->getArmature(), 0.75);
 
   auto chain = createChain();
   randomize(chain);
@@ -221,4 +227,65 @@ TEST(JointArmature, EquationsOfMotionAgree)
     const Eigen::VectorXd dq = skel->getVelocities();
     EXPECT_NEAR(skel->computeKineticEnergy(), 0.5 * dq.dot(M * dq), 1e-9);
   }
+}
+
+//==============================================================================
+TEST(JointArmature, SoftBodyMassIncludesParentArmature)
+{
+  auto skeleton = Skeleton::create();
+  SoftBodyNode::Properties body;
+  // A point at the pivot contributes no inertia about the hinge.
+  PointMass::Properties point;
+  point.mX0.setZero();
+  point.mMass = 1.0;
+  body.addPointMass(point);
+  const auto pair
+      = skeleton->createJointAndBodyNodePair<RevoluteJoint, SoftBodyNode>(
+          nullptr, RevoluteJoint::Properties(), body);
+  skeleton->setGravity(Eigen::Vector3d::Zero());
+  const double bare = skeleton->getMassMatrix()(0, 0);
+  ASSERT_GT(bare, 0.0);
+  pair.first->setArmature(0, 0.5);
+  pair.first->setForce(0, 1.0);
+  skeleton->computeForwardDynamics();
+  const double expected = bare + 0.5;
+  EXPECT_NEAR(pair.first->getAcceleration(0), 1.0 / expected, 1e-12);
+  EXPECT_NEAR(skeleton->getMassMatrix()(0, 0), expected, 1e-12);
+  EXPECT_NEAR(skeleton->getAugMassMatrix()(0, 0), expected, 1e-12);
+  EXPECT_NEAR(skeleton->getInvMassMatrix()(0, 0), 1.0 / expected, 1e-12);
+  EXPECT_NEAR(skeleton->getInvAugMassMatrix()(0, 0), 1.0 / expected, 1e-12);
+}
+
+//==============================================================================
+TEST(JointArmature, ChangingArmatureAdvancesCompiledWorldParameterRevision)
+{
+  auto world = dart::simulation::World::create();
+  auto skeleton = Skeleton::create();
+  auto* joint = skeleton->createJointAndBodyNodePair<RevoluteJoint>().first;
+  world->addSkeleton(skeleton);
+  world->compile();
+  const auto topology = world->getTopologyRevision();
+  const auto before = world->getParameterRevision();
+  joint->setArmature(0, 0.5);
+  const auto after = world->getParameterRevision();
+  EXPECT_GT(after, before);
+  joint->setArmature(0, 0.5);
+  EXPECT_EQ(world->getParameterRevision(), after);
+  EXPECT_EQ(world->getTopologyRevision(), topology);
+}
+
+//==============================================================================
+TEST(JointArmature, PrescribedAccelerationIncludesRotorTorque)
+{
+  auto skeleton = Skeleton::create();
+  auto* joint = skeleton->createJointAndBodyNodePair<RevoluteJoint>().first;
+  skeleton->setGravity(Eigen::Vector3d::Zero());
+  joint->setActuatorType(Joint::ACCELERATION);
+  joint->setCommand(0, 2.0);
+  skeleton->computeForwardDynamics();
+  const double bare = joint->getForce(0);
+  joint->setArmature(0, 0.5);
+  skeleton->computeForwardDynamics();
+  EXPECT_NEAR(joint->getAcceleration(0), 2.0, 1e-12);
+  EXPECT_NEAR(joint->getForce(0), bare + 1.0, 1e-12);
 }

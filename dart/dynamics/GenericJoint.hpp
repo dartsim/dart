@@ -492,12 +492,6 @@ public:
   /// Get damping coefficients for all degrees of freedom.
   Eigen::VectorXd getDampingCoefficients() const;
 
-  // Documentation inherited
-  void setArmature(std::size_t index, double armature) override;
-
-  // Documentation inherited
-  double getArmature(std::size_t index) const override;
-
   /// Set armatures for all degrees of freedom.
   void setArmatures(const Eigen::VectorXd& armatures);
 

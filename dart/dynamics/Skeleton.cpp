@@ -3041,6 +3041,10 @@ void Skeleton::updateMassMatrix(std::size_t _treeIdx) const
       }
     }
 
+    // Unit acceleration in column j adds armature only on its diagonal,
+    // independently of how the body (rigid or soft) aggregates its forces.
+    cache.mM(j, j) += cache.mDofs[j]->getArmature();
+
     // Set the acceleration of this DOF back to 0.0
     cache.mDofs[j]->setAcceleration(0.0);
   }
@@ -3132,6 +3136,10 @@ void Skeleton::updateAugMassMatrix(std::size_t _treeIdx) const
           break;
       }
     }
+
+    // Unit acceleration in column j adds armature only on its diagonal,
+    // independently of how the body (rigid or soft) aggregates its forces.
+    cache.mAugM(j, j) += cache.mDofs[j]->getArmature();
 
     // Set the acceleration of this DOF back to 0.0
     cache.mDofs[j]->setAcceleration(0.0);

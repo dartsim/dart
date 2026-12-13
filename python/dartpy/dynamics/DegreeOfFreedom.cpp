@@ -454,8 +454,8 @@ void DegreeOfFreedom(nb::module_& m)
           })
       .def(
           "setArmature",
-          +[](dart::dynamics::DegreeOfFreedom* self, double _armature) {
-            self->setArmature(_armature);
+          +[](dart::dynamics::DegreeOfFreedom* self, double armature) {
+            self->setArmature(armature);
           },
           nb::arg("armature"))
       .def(

@@ -709,15 +709,15 @@ public:
   /// \param[in] _index Index of joint axis.
   virtual double getDampingCoefficient(std::size_t _index) const = 0;
 
-  /// Set the armature of a degree of freedom: an inertia added to that degree
-  /// of freedom only, such as the reflected inertia of a geared motor's rotor.
-  /// \param[in] _index Index of joint axis.
-  /// \param[in] _armature Armature (non-negative).
-  virtual void setArmature(std::size_t _index, double _armature) = 0;
+  /// Set the inertia added to one degree of freedom, for example the
+  /// reflected inertia of a geared motor. Invalid values are clamped to zero.
+  /// Custom joints without armature storage ignore nonzero values with a
+  /// warning.
+  void setArmature(std::size_t index, double armature);
 
-  /// Get the armature of a degree of freedom.
-  /// \param[in] _index Index of joint axis.
-  virtual double getArmature(std::size_t _index) const = 0;
+  /// Get the added inertia of a degree of freedom, or zero for a joint
+  /// without armature storage.
+  double getArmature(std::size_t index) const;
 
   /// Set joint Coulomb friction force.
   /// \param[in] _index Index of joint axis.
@@ -1221,6 +1221,10 @@ protected:
 
   /// Number of degrees of freedom whose Coulomb friction is nonzero.
   std::size_t mNumNonzeroCoulombFrictionDofs;
+
+  /// Non-owning view of the fixed-size vector embedded in GenericJoint.
+  /// Joints cannot be copied or moved. Other joints have no armature.
+  double* mArmatureData = nullptr;
 
 public:
   // To get byte-aligned Eigen vectors

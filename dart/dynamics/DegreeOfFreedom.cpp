@@ -466,9 +466,9 @@ double DegreeOfFreedom::getDampingCoefficient() const
 }
 
 //==============================================================================
-void DegreeOfFreedom::setArmature(double _armature)
+void DegreeOfFreedom::setArmature(double armature)
 {
-  mJoint->setArmature(mIndexInJoint, _armature);
+  mJoint->setArmature(mIndexInJoint, armature);
 }
 
 //==============================================================================

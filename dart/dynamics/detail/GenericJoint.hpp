@@ -251,7 +251,7 @@ void GenericJoint<ConfigSpaceT>::setAspectProperties(
     setRestPosition(i, properties.mRestPositions[i]);
     setDampingCoefficient(i, properties.mDampingCoefficients[i]);
     setCoulombFriction(i, properties.mFrictions[i]);
-    setArmature(i, properties.mArmatures[i]);
+    this->setArmature(i, properties.mArmatures[i]);
   }
 }
 
@@ -1769,45 +1769,6 @@ Eigen::VectorXd GenericJoint<ConfigSpaceT>::getDampingCoefficients() const
 
 //==============================================================================
 template <class ConfigSpaceT>
-void GenericJoint<ConfigSpaceT>::setArmature(size_t index, double armature)
-{
-  if (index >= getNumDofs()) {
-    GenericJoint_REPORT_OUT_OF_RANGE(setArmature, index);
-    return;
-  }
-
-  if (!std::isfinite(armature) || armature < 0.0) {
-    DART_WARN(
-        "[GenericJoint] Invalid armature ({}) set for joint [{}]. Armature "
-        "must be finite and non-negative; it is clamped to 0.",
-        armature,
-        this->getName());
-    armature = 0.0;
-  }
-
-  GenericJoint_SET_IF_DIFFERENT(mArmatures[index], armature);
-  if (const auto skel = this->getSkeleton())
-    skel->incrementDeactivationStateVersion();
-
-  // The armature is part of the articulated inertia and the mass matrix.
-  if (this->mChildBodyNode)
-    this->mChildBodyNode->dirtyArticulatedInertia();
-}
-
-//==============================================================================
-template <class ConfigSpaceT>
-double GenericJoint<ConfigSpaceT>::getArmature(size_t index) const
-{
-  if (index >= getNumDofs()) {
-    GenericJoint_REPORT_OUT_OF_RANGE(getArmature, index);
-    return 0.0;
-  }
-
-  return Base::mAspectProperties.mArmatures[index];
-}
-
-//==============================================================================
-template <class ConfigSpaceT>
 void GenericJoint<ConfigSpaceT>::setArmatures(const Eigen::VectorXd& armatures)
 {
   if (static_cast<size_t>(armatures.size()) != getNumDofs()) {
@@ -1816,7 +1777,7 @@ void GenericJoint<ConfigSpaceT>::setArmatures(const Eigen::VectorXd& armatures)
   }
 
   for (auto i = 0u; i < getNumDofs(); ++i)
-    setArmature(i, armatures[i]);
+    this->setArmature(i, armatures[i]);
 }
 
 //==============================================================================
@@ -1971,6 +1932,9 @@ GenericJoint<ConfigSpaceT>::GenericJoint(const Properties& properties)
     mTotalForce(Vector::Zero()),
     mTotalImpulse(Vector::Zero())
 {
+  // The vector lives in this joint, including when its properties are reset.
+  Joint::mArmatureData = Base::mAspectProperties.mArmatures.data();
+
   for (auto i = 0u; i < NumDofs; ++i)
     mDofs[i] = this->createDofPointer(i);
 

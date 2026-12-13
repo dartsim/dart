@@ -152,16 +152,16 @@ struct GenericJointUniqueProperties
   /// Joint Coulomb friction
   Vector mFrictions;
 
-  /// Joint armature: inertia added to each degree of freedom, typically the
-  /// reflected inertia of a geared motor's rotor
-  Vector mArmatures;
-
   /// True if the name of the corresponding DOF is not allowed to be
   /// overwritten
   BoolArray mPreserveDofNames;
 
   /// The name of the DegreesOfFreedom for this Joint
   StringArray mDofNames;
+
+  /// Joint armature: inertia added to each degree of freedom, typically the
+  /// reflected inertia of a geared motor's rotor
+  Vector mArmatures;
 
   /// Default constructor
   GenericJointUniqueProperties(

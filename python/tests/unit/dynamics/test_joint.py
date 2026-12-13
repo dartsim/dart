@@ -158,10 +158,6 @@ def test_BallJoint_positions_conversion():
         )
 
 
-if __name__ == "__main__":
-    pytest.main()
-
-
 def test_armature():
     skel = dart.dynamics.Skeleton()
     joint, body = skel.createRevoluteJointAndBodyNodePair()
@@ -181,3 +177,17 @@ def test_armature():
     joint.setForce(0, 1.0)
     skel.computeForwardDynamics()
     assert joint.getAcceleration(0) == pytest.approx(1.0 / (0.1 + 0.4))
+
+
+def test_armature_vector():
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createBallJointAndBodyNodePair()
+    values = np.array([0.1, 0.2, 0.3])
+    joint.setArmatures(values)
+    np.testing.assert_array_equal(joint.getArmatures(), values)
+    joint.setArmature(1, 0.4)
+    np.testing.assert_array_equal(joint.getArmatures(), [0.1, 0.4, 0.3])
+
+
+if __name__ == "__main__":
+    pytest.main()

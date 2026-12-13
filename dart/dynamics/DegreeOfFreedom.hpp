@@ -346,7 +346,7 @@ public:
 
   /// Set the armature of this generalized coordinate: an inertia added to it
   /// only, such as the reflected inertia of a geared motor's rotor
-  void setArmature(double _armature);
+  void setArmature(double armature);
 
   /// Get the armature of this generalized coordinate
   double getArmature() const;

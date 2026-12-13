@@ -1304,19 +1304,10 @@
           },                                                                   \
           nb::arg("index"))                                                    \
       .def(                                                                    \
-          "setArmature",                                                       \
-          +[](dart::dynamics::GenericJoint<space>* self,                       \
-              size_t index,                                                    \
-              double armature) { self->setArmature(index, armature); },        \
-          nb::arg("index"),                                                    \
-          nb::arg("armature"))                                                 \
-      .def(                                                                    \
-          "getArmature",                                                       \
-          +[](const dart::dynamics::GenericJoint<space>* self,                 \
-              std::size_t index) -> double {                                   \
-            return self->getArmature(index);                                   \
-          },                                                                   \
-          nb::arg("index"))                                                    \
+          "setArmatures",                                                      \
+          &dart::dynamics::GenericJoint<space>::setArmatures,                  \
+          nb::arg("armatures"))                                                \
+      .def("getArmatures", &dart::dynamics::GenericJoint<space>::getArmatures) \
       .def(                                                                    \
           "setCoulombFriction",                                                \
           +[](dart::dynamics::GenericJoint<space>* self,                       \
