@@ -45,6 +45,7 @@
 #include <dart/dynamics/SoftBodyNode.hpp>
 #include <dart/dynamics/TranslationalJoint.hpp>
 #include <dart/dynamics/UniversalJoint.hpp>
+#include <dart/dynamics/WeldJoint.hpp>
 
 #include <dart/math/Random.hpp>
 
@@ -288,4 +289,16 @@ TEST(JointArmature, PrescribedAccelerationIncludesRotorTorque)
   skeleton->computeForwardDynamics();
   EXPECT_NEAR(joint->getAcceleration(0), 2.0, 1e-12);
   EXPECT_NEAR(joint->getForce(0), bare + 1.0, 1e-12);
+}
+
+//==============================================================================
+TEST(JointArmature, JointWithoutStorageIgnoresArmature)
+{
+  auto skeleton = Skeleton::create();
+  Joint* joint = skeleton->createJointAndBodyNodePair<WeldJoint>().first;
+  const auto version = joint->getVersion();
+  joint->setArmature(0, 0.0);
+  joint->setArmature(0, 1.0);
+  EXPECT_EQ(joint->getArmature(0), 0.0);
+  EXPECT_EQ(joint->getVersion(), version);
 }
