@@ -302,3 +302,22 @@ TEST(JointArmature, JointWithoutStorageIgnoresArmature)
   EXPECT_EQ(joint->getArmature(0), 0.0);
   EXPECT_EQ(joint->getVersion(), version);
 }
+
+//==============================================================================
+TEST(JointArmature, FreeBodyTransmitsImpulseToArmature)
+{
+  auto skeleton = Skeleton::create();
+  auto [joint, body] = skeleton->createJointAndBodyNodePair<FreeJoint>();
+  skeleton->setTimeStep(0.001);
+  skeleton->setGravity(Eigen::Vector3d::Zero());
+  skeleton->computeForwardDynamics();
+  joint->setArmature(5, 1.0);
+  Eigen::Vector6d impulse = Eigen::Vector6d::Zero();
+  impulse[5] = 1.0;
+  body->setConstraintImpulse(impulse);
+  skeleton->computeImpulseForwardDynamics();
+
+  // The unit-mass body and unit armature each take half the impulse.
+  EXPECT_NEAR(joint->getVelocity(5), 0.5, 1e-12);
+  EXPECT_NEAR(body->getBodyForce()[5] * skeleton->getTimeStep(), -0.5, 1e-12);
+}

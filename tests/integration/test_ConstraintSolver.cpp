@@ -3430,6 +3430,36 @@ TEST(ConstraintSolver, MatrixFreeContactSolverFallsBackWhenNotConverged)
 }
 
 //==============================================================================
+TEST(ConstraintSolver, FreeBodyContactIncludesArmature)
+{
+  for (bool matrixFree : {false, true}) {
+    SCOPED_TRACE(matrixFree);
+    auto world = createWorld();
+    world->setGravity(Eigen::Vector3d::Zero());
+    auto* solver = dynamic_cast<constraint::BoxedLcpConstraintSolver*>(
+        world->getConstraintSolver());
+    ASSERT_NE(nullptr, solver);
+    solver->setCollisionDetector(collision::DARTCollisionDetector::create());
+    auto options = solver->getMatrixFreeContactSolverOptions();
+    options.mEnabled = matrixFree;
+    options.mMinRows = 1u;
+    solver->setMatrixFreeContactSolverOptions(options);
+
+    world->addSkeleton(createSleepTestGround());
+    auto puck = createSlidingPuck("puck", 0.0, 0.0);
+    world->addSkeleton(puck);
+    // The unit-mass sphere must stop at the plane even when the normal
+    // impulse needed to do so doubles.
+    puck->getJoint(0)->setArmature(5, 1.0);
+    puck->setVelocity(5, -1.0);
+    world->step();
+    ASSERT_EQ(solver->getLastCollisionResult().getNumContacts(), 1u);
+    // Allow the small separating velocity from penetration correction.
+    EXPECT_NEAR(puck->getVelocity(5), 0.0, 2e-3);
+  }
+}
+
+//==============================================================================
 TEST(ConstraintSolver, MatrixFreeContactSolverRejectsMixedFreeJointActuators)
 {
   std::vector<dynamics::SkeletonPtr> skeletons;

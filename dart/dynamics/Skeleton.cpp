@@ -4538,6 +4538,16 @@ FreeJoint* Skeleton::getCachedRootFreeJoint() const
 }
 
 //==============================================================================
+bool Skeleton::hasFreeRootWithoutArmature() const
+{
+  const auto* joint = getCachedRootFreeJoint();
+  // A FreeJoint owns six fixed-size entries. Changes to their values do
+  // not change the structural version used by getCachedRootFreeJoint().
+  return joint
+         && Eigen::Map<const Eigen::Vector6d>(joint->mArmatureData).isZero(0.0);
+}
+
+//==============================================================================
 void Skeleton::computeImpulseForwardDynamics()
 {
   // Skip immobile or 0-dof skeleton
@@ -4553,7 +4563,7 @@ void Skeleton::computeImpulseForwardDynamics()
     // because mSkelCache.mBodyNodes.size() == 1u, so the cached root joint
     // is exactly parentJoint's classification.
     const bool useSingleFreeBodyPath
-        = getCachedRootFreeJoint() != nullptr
+        = hasFreeRootWithoutArmature()
           && bodyNode->getParentBodyNode() == nullptr
           && bodyNode->getNumChildBodyNodes() == 0u
           && (parentJoint->getActuatorType() == Joint::FORCE
