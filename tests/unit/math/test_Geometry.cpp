@@ -41,6 +41,7 @@
 #include <gtest/gtest.h>
 
 #include <iostream>
+#include <vector>
 
 #include <cmath>
 
@@ -320,7 +321,7 @@ TEST(LIE_GROUP_OPERATORS, EXPONENTIAL_MAPPINGS)
 
     if (theta < EPSILON_EXPMAP_THETA) {
       R = Matrix3d::Identity() + qss + 0.5 * qss2;
-      P = Matrix3d::Identity() + 0.5 * qss + (1 / 6) * qss2;
+      P = Matrix3d::Identity() + 0.5 * qss + (1.0 / 6.0) * qss2;
     } else {
       R = Matrix3d::Identity() + (sin(theta) / theta) * qss
           + ((1 - cos(theta)) / (theta * theta)) * qss2;
@@ -693,5 +694,33 @@ TEST(LIE_GROUP_OPERATORS, EXPMAP_ROT_AND_JAC)
     const Eigen::Matrix3d Jdot_below = math::expMapJacDot(q_below, qdot);
     const Eigen::Matrix3d Jdot_above = math::expMapJacDot(q_above, qdot);
     EXPECT_LT((Jdot_below - Jdot_above).cwiseAbs().maxCoeff(), 2e-7);
+  }
+}
+
+TEST(LIE_GROUP_OPERATORS, SmallAngleJacobianTimeDerivative)
+{
+  // At q = (theta, 0, 0), differentiating J(0, 2) in the y direction
+  // gives (1 - cos(theta)) / theta^2. The half-angle form avoids cancellation.
+  constexpr double theta = 9.0e-4;
+  const double sincHalf = std::sin(theta / 2.0) / (theta / 2.0);
+  const Eigen::Matrix3d derivative = dart::math::expMapJacDot(
+      Eigen::Vector3d(theta, 0, 0), Eigen::Vector3d::UnitY());
+  EXPECT_NEAR(derivative(0, 2), 0.5 * sincHalf * sincHalf, 1e-15);
+}
+
+TEST(LIE_GROUP_OPERATORS, JacobianDirectionalDerivative)
+{
+  // Exercise the full derivative on each side of the small-angle cutoff.
+  const Eigen::Vector3d axis = Eigen::Vector3d(1, -2, 3).normalized();
+  const Eigen::Vector3d velocity(0.5, -0.2, 0.7);
+  constexpr double h = 1.0e-5;
+  for (double theta : {5.0e-4, 0.5}) {
+    const Eigen::Vector3d q = theta * axis;
+    const Eigen::Matrix3d difference
+        = (dart::math::expMapJac(q + h * velocity)
+           - dart::math::expMapJac(q - h * velocity))
+          / (2.0 * h);
+    const Eigen::Matrix3d derivative = dart::math::expMapJacDot(q, velocity);
+    EXPECT_LT((derivative - difference).cwiseAbs().maxCoeff(), 1.0e-10);
   }
 }
