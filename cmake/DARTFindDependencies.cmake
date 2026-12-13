@@ -145,6 +145,9 @@ if(NOT DART_USE_SYSTEM_FCL)
     if(APPLE)
       set(rpath "@loader_path")
     endif()
+    if(CMAKE_INSTALL_RPATH)
+      list(APPEND rpath "${CMAKE_INSTALL_RPATH}")
+    endif()
     set(cache "set(FCL_WITH_OCTOMAP OFF CACHE BOOL \"\" FORCE)\n")
     if(octomap_FOUND)
       string(
@@ -218,7 +221,8 @@ if(NOT DART_USE_SYSTEM_FCL)
     # libccd's 2.8 minimum needs the policy floor under CMake 4, and both
     # projects predate CMP0091, without which they ignore the MSVC runtime.
     # libccd builds in double precision, and FCL finds it in the stage and
-    # its own shared libraries beside it.
+    # its own shared libraries beside it, then uses the caller's install RPATH
+    # to find dependencies such as OctoMap outside the system paths.
     string(
       APPEND cache
       "set(CMAKE_PREFIX_PATH [==[${prefix};${CMAKE_PREFIX_PATH}]==] CACHE STRING \"\" FORCE)\n"

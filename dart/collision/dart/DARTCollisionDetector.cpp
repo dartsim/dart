@@ -521,10 +521,9 @@ void attachCachedContactImpulses(
   native::PersistentManifold* manifold = nullptr;
   auto& pendingContactIndices = engineState.pendingContactIndicesScratch;
   auto& pendingLocalPoints = engineState.pendingLocalPointsScratch;
+  // These buffers hold one object pair and retain its capacity between calls.
   pendingContactIndices.clear();
   pendingLocalPoints.clear();
-  pendingContactIndices.reserve(result->getNumContacts());
-  pendingLocalPoints.reserve(result->getNumContacts());
 
   auto flushPair = [&]() {
     if (!manifold || pendingContactIndices.empty())

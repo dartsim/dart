@@ -127,7 +127,11 @@ def _write_wheel(
     )
     record = io.StringIO()
     writer = csv.writer(record, lineterminator="\n")
-    writer.writerows(_record_row(info.filename, data) for info, data in kept + licenses)
+    writer.writerows(
+        _record_row(info.filename, data)
+        for info, data in kept + licenses
+        if not info.is_dir()
+    )
     writer.writerow([record_name, "", ""])
     with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as archive:
         for info, data in kept + licenses:

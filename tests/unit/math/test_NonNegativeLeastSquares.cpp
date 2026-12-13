@@ -161,10 +161,10 @@ TEST(NonNegativeLeastSquares, MatchesBruteForceOnRandomSmallProblems)
 TEST(NonNegativeLeastSquares, HandlesDuplicateColumns)
 {
   Eigen::MatrixXd A(3, 4);
-  A.col(0) = Eigen::Vector3d(1.0, 0.0, 0.0);
-  A.col(1) = Eigen::Vector3d(1.0, 0.0, 0.0); // duplicate of col 0
-  A.col(2) = Eigen::Vector3d(0.0, 1.0, 0.0);
-  A.col(3) = Eigen::Vector3d(0.0, 0.0, 1.0);
+  // Columns 0 and 1 are duplicates.
+  A << 1.0, 1.0, 0.0, 0.0, //
+      0.0, 0.0, 1.0, 0.0,  //
+      0.0, 0.0, 0.0, 1.0;
   const Eigen::Vector3d b(2.0, 3.0, 4.0);
 
   Eigen::VectorXd x;

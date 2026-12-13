@@ -2,6 +2,7 @@
 
 import importlib.util
 import re
+import runpy
 import subprocess
 import sys
 import tomllib
@@ -79,13 +80,18 @@ def test_linux_driver_repairs_and_tests_in_clean_base(monkeypatch, tmp_path):
     guard = script[
         script.index("auditwheel_version=") : script.index("auditwheel repair")
     ]
+    # Windows can resolve bare `bash` to WSL, even with Git Bash installed.
+    bash = runpy.run_path(str(ROOT / "scripts/pretool_guard_bridge.py"))[
+        "find_git_bash"
+    ]()
+    assert bash is not None, "Bash is required to test the Linux wheel guard"
     for version, status in (("6.8.2", 0), ("6.10.0", 0), ("6.7.1", 1)):
         stub = (
             "auditwheel() { printf 'auditwheel %s installed at\\n/opt/auditwheel\\n"
             "(python 3.14)\\n'; }\n" % version
         )
-        result = run(["bash", "-c", stub + guard], capture_output=True, text=True)
-        assert result.returncode == status, (version, result.stderr)
+        result = run([str(bash), "-c", stub + guard], capture_output=True, text=True)
+        assert result.returncode == status, (version, result.stdout, result.stderr)
     assert f"/opt/python/{python_tag}-{python_tag}/bin/python" in repair[-1]
     assert "--exclude=build" in repair[-1]
     assert "abi3audit --strict" in repair[-1]
@@ -126,6 +132,7 @@ def test_wheel_notices_add_the_image_notices_that_verification_needs(tmp_path, c
     licenses = f"{dist_info}/licenses/"
     wheel = tmp_path / "dartpy-1.0-cp312-abi3-manylinux_2_28_x86_64.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr("dartpy/", b"")
         for name in (
             "dartpy/__init__.py",
             "dartpy/_core.abi3.so",
@@ -166,7 +173,7 @@ def test_wheel_notices_add_the_image_notices_that_verification_needs(tmp_path, c
         )
         record = archive.read(f"{dist_info}/RECORD").decode()
         assert {row.split(",")[0] for row in record.splitlines()} == set(
-            archive.namelist()
+            info.filename for info in archive.infolist() if not info.is_dir()
         )
     # A notice never replaces a file the wheel already has.
     with pytest.raises(ValueError, match=f"already has {notice}"):
