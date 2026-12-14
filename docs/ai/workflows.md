@@ -10,7 +10,7 @@ supported AI tools.
 - `.claude/commands/` and `.claude/skills/` are the editable source.
 - `.agents/skills/` is generated.
 
-`branch-profile.json` owns the checkout's line profile (`dart7` on `main`), its
+`branch-profile.json` owns the checkout's line profile (`dart6` on `main`), its
 compatibility facts and forbidden surfaces, independent of the target branch. Resolve that target using
 [`Release Management`](../onboarding/release-management.md#release-target).
 `agent-scenarios.json` owns the eight deterministic orientation,

@@ -11,7 +11,7 @@ set `DART_BUILD_DARTPY=OFF`. See
 [build system notes](build-system.md) for the C++ package layout and legacy
 forwarding targets.
 
-The package layout (DART 7 design decisions D6, D19, D20 and D22):
+The current package layout includes these files.
 
 - `python/dartpy/package/` holds the pure-Python files: `__init__.py`,
   `py.typed` and `experimental/__init__.py`; `dartpy.experimental` is empty
@@ -84,12 +84,10 @@ imports, linked components, or installed package behavior.
 The current implementation on `main` uses nanobind as the only dartpy binder.
 Sources live directly under `python/dartpy/`. The module keeps the DART
 namespaces, camelCase names, and overloads, including the interim
-`dartpy.gui` module backed by Filament. The DART 7.0 Python contract is defined
-in [the DART 7 Python API design](../design/dart7_python_api.md): PEP 8 names
-without compatibility aliases and a Python package with a private extension.
-M6a landed the renderer in [#3696](https://github.com/dartsim/dart/pull/3696);
-M6b still replaces the interim GUI module with `dart.render` and `dart.viewer`
-before the first release candidate. `release-6.20` retains pybind11 and OSG.
+`dartpy.gui` module backed by Filament. Maintain existing public names and
+call signatures. The [Python API design](../design/dart7_python_api.md)
+records earlier proposals. Review compatibility with existing callers and
+extension modules before packaging. `release-6.20` retains pybind11 and OSG.
 
 Python 3.12 or newer, NumPy 1.26.4 or newer (including NumPy 2.x), and
 nanobind 3.1.x are required. CMake discovers Python once in

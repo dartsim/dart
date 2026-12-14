@@ -12,7 +12,7 @@ its next release. Reusable skills and docs link here instead of copying values.
 
 | Branch         | Phase         | Next release |
 | -------------- | ------------- | ------------ |
-| `main`         | Development   | `7.0.0`      |
+| `main`         | Development   | `6.21.0`     |
 
 Use `Development` on `main`. Release branches use `Stabilization` for their
 initial `.0` target and `Maintenance` for later patch targets.
@@ -42,8 +42,9 @@ body edits also restart Linux and Windows CI under these event triggers.
 
 The version sources serve different purposes:
 
-- **Compatibility line:** DART 7 on `main`, with the compatibility contract in
-  `AGENTS.md`; `release-6.20` keeps the DART 6 line.
+- **Compatibility line:** Both branches develop DART 6. Use `main` for the
+  next minor release and `release-6.20` for patches. Follow each branch's
+  `AGENTS.md` and the [ABI window](#abi-window).
 - **Source/package version:** `package.xml`, also exposed as Sphinx `release`;
   `pixi.toml` matches it during packaging. These may retain a previously
   published version while new changes accumulate.

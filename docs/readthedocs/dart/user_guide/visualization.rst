@@ -1,4 +1,4 @@
-Visualization and the DART 7 renderer migration
+Visualization and the Filament renderer
 ===============================================
 
 The Filament renderer provides the ``dart::gui`` C++ component and the
@@ -7,7 +7,7 @@ types and its implementation dependencies stay behind that interface.
 Simulation, collision detection, and model loading work without the GUI
 component.
 
-DART 7 replaces the OSG GUI with Filament. GUI applications migrate to
+The development branch replaces the OSG GUI with Filament. GUI applications migrate to
 ``dart::gui`` / ``dartpy.gui`` and the ``gui`` CMake component. The C++ core,
 ``dart::utils`` loaders, collision components, and simulation APIs retain
 compatibility; Python GUI namespace and renderer-specific API changes require
@@ -15,8 +15,8 @@ application updates.
 
 .. note::
 
-   The ``dartpy.gui`` bindings are interim. DART 7's Python rendering API
-   replaces them before release, so new Python code should expect changes.
+   This page describes the development branch. DART 6.20 retains the
+   OSG viewer and its Python bindings.
 
 Build and run
 -------------
@@ -239,7 +239,7 @@ attachments and widgets for annotations, and use the camera and event APIs for
 navigation. Applications that need their own shader pipeline or embedded
 graphics surface should keep that renderer integration in the application.
 The OSG component, installed OSG headers, and ``dartpy.gui.osg`` namespace
-are removed in DART 7. Requesting the ``gui-osg`` component reports this
+are absent from the development branch. Requesting the ``gui-osg`` component reports this
 migration, ``DART_BUILD_GUI_OSG=ON`` stops configuration, and
 ``DART_BUILD_GUI_OSG=OFF`` still selects a headless build. Applications that
 depend on native OSG APIs must port their viewer integration or continue using

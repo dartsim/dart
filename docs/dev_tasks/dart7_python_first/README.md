@@ -1,11 +1,11 @@
-# DART 7.0 Python-first program
+# Python-first program record
 
-This project home tracks the program that turns the next DART release into
-**DART 7.0**: a Python-first library whose core keeps the existing solver as the
-baseline and becomes ready for multi-physics, batched and replayable simulation.
-[PLAN-624](../../plans/dashboard.md#plan-624-dart-70-python-first-program)
-tracks its roadmap status. The durable API and engine rules live in the
-[DART 7 Python API design](../../design/dart7_python_api.md).
+This document preserves the October design proposal, its implementation
+status and the evidence behind it. The milestones, release criteria and
+compatibility exceptions below are historical. Use the
+[release target](../../onboarding/release-management.md#release-target)
+and [PLAN-624](../../plans/dashboard.md#plan-624-dart-6-api-compatibility)
+for current work.
 
 - [Decisions](decisions.md): the maintainer decisions D0–D32, D31a and D31b, with
   their rationale.
@@ -32,8 +32,6 @@ steps.
   the rulebook, and the typed solver policy (M1e).
 - **Blocker:** the macOS and Windows Python 3.15 wheels for 6.20.x wait for
   conda-forge's Python 3.15 builds of `bullet-cpp`.
-- **Needs the maintainer:** check PyPI's project history for deleted 7.0.0
-  files, and settle the C2 fast-profile criteria with M6b.
 
 The remaining critical path runs in four chains, Python first. Every chain ends
 in must-haves, and the API freeze `F` waits for all of them and for C2:
@@ -77,7 +75,7 @@ second engine.
 
 ## Final deliverable and acceptance
 
-DART 7.0 is released when all of these hold:
+The October proposal specified the following acceptance criteria.
 
 - **The Python API follows the design doc.** Specifically:
   - a curated, typed package with PEP 8 names;
@@ -420,8 +418,6 @@ Release rules:
   demo catalog that runs on it, and the core bindings its scenes need.
   `pixi run demos`, `pixi run cycle-demos` and `pixi run capture` launch the
   Python catalog (`python -m examples.demos`) against the built dartpy.
-- Release candidates publish `7.0.0rcN` to PyPI. The C++ version stays numeric;
-  `DARTPY_VERSION_SUFFIX` carries the candidate tag.
 - The final release needs release-candidate feedback, the codemod run on at
   least three external codebases, and fresh-environment acceptance.
 - After 7.0, Python-only fixes ship as patch releases and features as planned
@@ -685,11 +681,6 @@ Every packet needs two clean review passes on its final state.
 
 - WP-7.0.8's macOS and Windows Python 3.15 wheels wait for conda-forge's
   Python 3.15 builds of `bullet-cpp`.
-- The "DART 7.0.0" milestone (#105, formerly "DART 6.21.0") tracks the release,
-  and main's release target reads 7.0.0.
-- Publishing each packet needs maintainer approval.
-- Pending maintainer action: check PyPI's project history for deleted 7.0.0
-  files; PyPI never accepts a reused file name.
 - The maintainer decided the program's open questions on 2026-10-19; see
   [Re-prioritization](decisions.md#re-prioritization-2026-10-19). Questions
   specific to later packets (servos and actuators, native sensors, the solver

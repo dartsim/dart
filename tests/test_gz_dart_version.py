@@ -32,6 +32,7 @@ def _run(tmp_path, package_version, rows):
 @pytest.mark.parametrize(
     "package_version,target,override",
     [
+        ("6.20.1", "6.21.0", "6.21.0"),
         ("6.20.0", "7.0.0", "7.0.0"),
         ("6.20.0", "7.4.2", "7.4.2"),
         ("7.4.2", "8.0.0", "8.0.0"),

@@ -54,7 +54,7 @@ defaults. ODE and Bullet already default to system packages. Each option keeps
 its cached value: set the umbrella on the first configure of a fresh
 build tree, or explicitly set each per-dependency switch when reconfiguring.
 An explicit per-dependency `-D` always wins over the umbrella. Packagers start
-from [Packaging DART 7](building.md#packaging-dart-7).
+from [Packaging the development branch](building.md#packaging-the-development-branch).
 
 For offline builds, set `FETCHCONTENT_FULLY_DISCONNECTED=ON` and either use
 installed dependencies through their system switches or pre-seed source
@@ -278,8 +278,7 @@ variable `DART_VERSION_OVERRIDE` defaults to empty and is **CI-only; never use
 it for packaging**. A nonempty override must be `X.Y.Z` and at least the
 `package.xml` version. It supplies `DART_VERSION`, its major/minor/patch
 values, generated headers, package files and the `MAJOR.MINOR` SOVERSION.
-For example, configure a compatibility build with
-`-DDART_VERSION_OVERRIDE=7.0.0`; reset with `-DDART_VERSION_OVERRIDE=`.
+Reset the override with `-DDART_VERSION_OVERRIDE=`.
 
 The Gazebo compatibility tasks read the `main | Development` release target
 from [release management](release-management.md), fail if it cannot be read,
@@ -294,7 +293,7 @@ own version.
 the standalone headless `dart` library. The complete GUI directory is skipped,
 including ImGui and graphics discovery. The legacy `DART_BUILD_GUI_OSG=OFF`
 also selects this headless build (it caches `DART_BUILD_GUI=OFF`), while
-`DART_BUILD_GUI_OSG=ON` fails because DART 7 removed the OSG GUI; set
+`DART_BUILD_GUI_OSG=ON` fails because the development branch removed the OSG GUI; set
 `DART_BUILD_GUI=ON` to re-enable the GUI in a reused build directory.
 
 Optional Bullet and ODE implementations compile into core. Their legacy CMake
@@ -425,7 +424,7 @@ them.
 
 Main uses Filament after M6a merged in #3696. The `gui-osg` component fails
 with migration text instead of forwarding to `dart-gui`; see the
-[DART 7.0 project home](../dev_tasks/dart7_python_first/README.md#m6a-interface).
+[renderer implementation record](../dev_tasks/dart7_python_first/README.md#m6a-interface).
 
 `dart-gui` combines the Filament GUI and ImGui and depends directly on core. It
 supports `DART_BUILD_IO=OFF` when Python is disabled. `DART_BUILD_GUI=ON` (the

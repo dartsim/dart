@@ -27,8 +27,7 @@ Python Style Guide
 Naming Conventions
 ~~~~~~~~~~~~~~~~~~
 
-Existing bindings retain their current names until PLAN-624's rename; new
-DART 7 APIs follow the Python API design's snake_case and property conventions.
+Keep existing binding names and call signatures compatible.
 C++ namespaces are exposed as Python modules, such as ``dartpy.simulation``
 and ``dartpy.utils``.
 
