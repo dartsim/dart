@@ -1,12 +1,9 @@
-# DART 7 dependency floor and minimization
+# Dependency floor and minimization
 
-This project home tracks the effort, directed by the maintainer on
-2026-10-18, to make DART 7 depend on as little as possible and to raise its
-platform floor to Ubuntu 24.04 LTS.
-[PLAN-625](../../plans/dashboard.md#plan-625-dart-7-dependency-floor-and-minimization)
-tracks its roadmap status. It runs inside the
-[DART 7.0 program](../dart7_python_first/README.md) (PLAN-624) and follows
-its gates; the FCL and collision-backend lifecycle stays with PLAN-620.
+[PLAN-625](../../plans/dashboard.md#plan-625-dependency-floor-and-minimization)
+tracks dependency and platform work. The current development baseline is
+Ubuntu 24.04 LTS. Apply the [compatibility gates](../../plans/dashboard.md#plan-624-dart-6-api-compatibility)
+to proposed changes. PLAN-620 covers the collision backends.
 
 - [Inventory](inventory.md): every dependency, its category, floors and
   footprint.

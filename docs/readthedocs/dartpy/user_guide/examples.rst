@@ -1,11 +1,9 @@
 Examples
 ========
 
-For interactive worlds, Linux display-free PNG capture, and the DART 7 Filament
+For interactive worlds, Linux display-free PNG capture, and the Filament
 renderer, see :doc:`the visualization guide <../../dart/user_guide/visualization>`.
-The ``dartpy.gui`` classes retain the world-node simulation callback names;
-they are interim bindings that DART 7's Python rendering API replaces before
-release.
+The ``dartpy.gui`` classes retain the world-node simulation callback names.
 
 Once you have installed dartpy using pip install -U dartpy, you can run the following "Hello World" example to simulate a 6-DOF robot using DART.
 

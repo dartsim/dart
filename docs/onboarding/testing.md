@@ -295,7 +295,7 @@ pixi run gz-compat-jetty       # gz-physics 9.5.2, gz-sim 10.5.0
 pixi run gz-compat-harmonic    # gz-physics 7.8.0, gz-sim 8.10.0
 ```
 
-The gate depends on the release line. DART 7 on `main` requires Ubuntu 24.04
+The gate depends on the release line. The development branch requires Ubuntu 24.04
 or newer, so its gate is the Ionic and Jetty lanes; the Harmonic lane gates
 the `release-6.20` maintenance line, which keeps Ubuntu 22.04 support.
 

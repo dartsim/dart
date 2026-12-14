@@ -2,8 +2,8 @@
 
 This directory contains the DART AI operating model used by Codex,
 Claude Code, and Muse. It focuses on the workflows needed to
-develop the Python-first DART 7 line on `main` while keeping the
-Gazebo-facing C++ surface compatible.
+develop the next DART 6 minor on `main` while preserving C++, Python
+and Gazebo compatibility.
 
 ## Visibility And Context Budget
 
@@ -32,8 +32,7 @@ Start with:
 - [`capabilities.json`](capabilities.json)
 - [`branch-profile.json`](branch-profile.json): machine-readable DART
   compatibility facts, required surfaces, and forbidden markers and paths.
-  Each branch names its line: `dart7` on `main` and `dart6` on
-  `release-6.20`;
+  Both branches use `dart6` with their own binding and renderer settings.
   [Release Management](../onboarding/release-management.md#release-target)
   owns each base branch's target.
 - [`agent-scenarios.json`](agent-scenarios.json): the eight deterministic agent
@@ -198,8 +197,8 @@ taxonomy.
 
 Development and release branches preserve C++17, `dart::utils`, and
 Gazebo/gz-physics compatibility, and each keeps the dartpy binder and GUI
-backend it ships with: nanobind under `python/dartpy/` and Filament on `main`
-and DART 7 release branches; pybind11 and OSG on `release-6.20`. See
+backend it ships with. The development branch uses nanobind under
+`python/dartpy/` and Filament. The maintenance branch uses pybind11 and OSG. See
 [`python-bindings.md`](../onboarding/python-bindings.md). The DART component
 map is [`architecture.md`](../onboarding/architecture.md). Release and backport
 policy and the branch-local next release live in

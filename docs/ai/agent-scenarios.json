@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "profile": "dart7",
+  "profile": "dart6",
   "scenarios": [
     {
       "id": "orientation",

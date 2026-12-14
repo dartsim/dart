@@ -90,7 +90,7 @@ needs GLFW 3.4 (fetched unless `DART_USE_SYSTEM_GLFW=ON`, which Pixi and macOS
 select),
 libpng, libjpeg, and Dear ImGui 1.92.8 or newer (bundled by default).
 
-## Packaging DART 7
+## Packaging the development branch
 
 This section is for distribution and package-manager maintainers; the
 [build system notes](build-system.md) hold the details behind it. A standalone
@@ -118,7 +118,7 @@ build tree; an explicit `-D` always wins.
 | `DART_USE_SYSTEM_NANOBIND` | `DART_BUILD_DARTPY=ON` | `OFF` | `OFF` | nanobind 3.1.0 |
 | `DART_USE_SYSTEM_ODE` | `DART_SKIP_ODE=OFF`, the default | `ON` | `ON` | ODE 0.16.6, shared and double precision, with the fetched libccd when FCL is fetched and the system one otherwise |
 | `DART_USE_SYSTEM_BULLET` | `DART_SKIP_BULLET=OFF`, the default | `ON` | `ON` | Bullet 3.25, only shared double-precision `BulletCollision` and `LinearMath` |
-| `DART_USE_SYSTEM_FMT` | Never | `ON` | `ON` | Nothing; a deprecated no-op through 7.x |
+| `DART_USE_SYSTEM_FMT` | Never | `ON` | `ON` | Nothing; a deprecated no-op |
 
 The wheel builds set their switches in `pyproject.toml` and
 `scripts/wheel_build.py`. Each fetch downloads one archive and checks its
@@ -275,7 +275,7 @@ cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release \
 ### Ubuntu 24.04 packages
 
 The [library requirements](../readthedocs/dart/developer_guide/build.rst) list
-DART 7's floors. Ubuntu 24.04 provides them as follows:
+the development branch minimums. Ubuntu 24.04 provides them as follows:
 
 | Dependency | Ubuntu 24.04 |
 | --- | --- |
@@ -301,7 +301,7 @@ DART 7's floors. Ubuntu 24.04 provides them as follows:
 
 ### Removed dependencies
 
-DART 7 uses none of spdlog, fmt, Boost, OpenSceneGraph, pybind11 (nanobind
+The development branch uses none of spdlog, fmt, Boost, OpenSceneGraph, pybind11 (nanobind
 replaces it) or TinyXML 1, and DART 6.20 had already stopped using GLUT,
 IPOPT, NLopt, pagmo, FLANN and lodepng; recipes can drop all of them.
 `DART_USE_SYSTEM_FMT` and `DART_SKIP_spdlog` remain as no-ops,
@@ -312,7 +312,7 @@ libcurl and OpenSSL.
 
 ### Recipe notes
 
-These notes say what each channel's recipe needs for DART 7; check the
+These notes say what each channel's recipe needs for the development branch. Check the
 recipe's current state before applying them. For every package:
 
 - Pass `-DDART_USE_SYSTEM_DEPENDENCIES=ON` on a fresh build tree, and
@@ -339,7 +339,7 @@ recipe's current state before applying them. For every package:
 
 **conda-forge.**
 
-- Drop `-DDART_BUILD_GUI_OSG=ON`, which stops a DART 7 configure, and the
+- Drop `-DDART_BUILD_GUI_OSG=ON`, which stops configuration on `main`, and the
   `fmt`, `spdlog`, `libboost-devel`, `openscenegraph` and `pybind11` host
   dependencies.
 - The GUI needs `filament` 1.77.3 (Pixi pins its Linux `x11` build), `glfw`
@@ -410,6 +410,6 @@ recipe's current state before applying them. For every package:
 - It declares no sdformat, so pass `-DDART_SKIP_SDFORMAT=ON`, and
   `-DDART_REQUIRE_OPTIONAL_DEPENDENCIES=ON` to keep the Bullet and ODE backends
   that gz-physics needs from dropping out.
-- `fmt`, Boost and `lz4` are not DART 7 dependencies. DART 7 needs
+- `fmt`, Boost and `lz4` are no longer dependencies. The build needs
   `tinyxml2` 10.0.0 and `liburdfdom-dev` 4.0.0 or newer, which Ubuntu 24.04
   has.

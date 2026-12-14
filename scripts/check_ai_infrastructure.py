@@ -920,7 +920,7 @@ def check_branch_profile(
 
     expected = {
         "schema_version": 2,
-        "profile": "dart7",
+        "profile": "dart6",
         "cpp_standard": "C++17",
         "python_binding": "nanobind",
         "optional_python_bindings": [],

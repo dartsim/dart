@@ -101,7 +101,7 @@ These tiers publish in this repository's `gh-pages` branch:
 | Path | Content |
 | --- | --- |
 | `performance/records/main/<yyyy>/<date>-<sha12>-<tier>.json` | Plain JSON `dart-perf/1` record: revisions, runner/host metadata, environment fingerprint, accepted rationale lines, per-row values, guards and advisory wall time |
-| `performance/dart7-ir/` | Merge-only Ir and allocation chart for main's DART 7 line, alerts off; input changes split series, other continuity changes are annotated, and the chart retains 250 points. `performance/dart6-ir/` keeps the frozen pre-7.0 history |
+| `performance/dart7-ir/` | Merge-only Ir and allocation chart for `main`, alerts off; input changes split series, other continuity changes are annotated, and the chart retains 250 points. `performance/dart6-ir/` keeps the earlier frozen series |
 | `performance/guards/main.md` | Latest generated nightly S1–S7 guard table, with revision and fingerprint; replaces manual live baseline tables |
 | `performance/records/main/<yyyy>/<date>-<sha12>-backfill.json` | Local A/B record with `runner.environment: local`, pushed once by a maintainer after review; never charted |
 | `performance/releases/<tag>.{json,md}` and `index.md` | Comparison with the previous tag; main candidates include a ledger of changes; per-row release index; JSON and markdown attached by hand to the GitHub release |
@@ -247,7 +247,7 @@ pushes with bounded retries after rejection; it never force-pushes. The
 repository ruleset also blocks force-push and branch deletion.
 
 The existing wall-time dashboard continues at `performance/dart6/` for the
-`release-6.*` maintenance line only (main is the DART 7 line), pinned
+`release-6.*` maintenance line only, pinned
 to `ubuntu-24.04`, with `DART_BUILD_PROFILE=OFF`, alerts and alert comments
 disabled. Removing profiler overhead intentionally introduces a one-time
 level shift; historical points across that shift are not directly comparable.

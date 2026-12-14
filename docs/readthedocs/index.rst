@@ -6,11 +6,11 @@
 Welcome to DART documentation!
 ==============================
 
-.. admonition:: You are reading the DART 7 development documentation
+.. admonition:: You are reading the DART development documentation
    :class: important
 
-   This site documents ``main``'s **DART 7** development line; ``release-6.20``
-   provides DART 6 maintenance documentation.
+   This site documents the next DART 6 minor release on ``main``.
+   See ``release-6.20`` for the maintenance documentation.
    Find published versions and release notes in `GitHub Releases
    <https://github.com/dartsim/dart/releases>`_.
 
@@ -45,7 +45,7 @@ Getting started
 Updates
 -------
 
-* 2026-10-18: DART version 6.20.1 released. See the
+* DART 6.20.4 is available. See the
   `CHANGELOG <https://github.com/dartsim/dart/blob/main/CHANGELOG.md>`_.
 * Track planned releases in
   `GitHub Milestones <https://github.com/dartsim/dart/milestones>`_.
