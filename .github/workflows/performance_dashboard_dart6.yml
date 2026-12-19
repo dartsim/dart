@@ -69,7 +69,7 @@ jobs:
           elif [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_NAME}" == release-6.* ]]; then
             release_branch="${GITHUB_REF_NAME}"
           else
-            # The DART 6 series tracks the maintenance line; main is the DART 7 line.
+            # This series tracks the maintenance line. Main has its own dashboard.
             release_branch=release-6.20
           fi
 

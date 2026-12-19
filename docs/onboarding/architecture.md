@@ -42,7 +42,7 @@ engine, IO, and GUI bindings; Python has no ImGui drawing API.
 | --- | --- | --- |
 | App host | `dart/gui/app/` → `dart-gui-app` | Private static target in `dart::gui::app`, excluded from `ALL` unless a consumer needs it; never installed or exported |
 | Python models | `python/examples/demos/models/` | Demo controllers, model helpers, data and scene logic using ordinary library bindings |
-| Host bindings | `python/dartpy/viewer/` → `dartpy.viewer` | Compiled only when `dart-gui-app` exists; names follow the DART 7 Python style |
+| Host bindings | `python/dartpy/viewer/` → `dartpy.viewer` | Compiled only when `dart-gui-app` exists |
 | Scenes | `python/examples/demos/scenes/`, `registry.py`, `__main__.py` | Python factories and catalog registration; the catalog is not included in wheels |
 
 `dart-gui-app` links `dart-gui`. Its placement under
@@ -112,8 +112,7 @@ solve's collision group and filter alive until `World::step` returns.
   downstream Gazebo behavior even when focused unit tests pass.
 - Parser changes must preserve supported file formats, `dart::utils` names, resource
   retrieval, and installed dependencies.
-- Python changes use nanobind; new APIs follow the DART 7 Python style while
-  the PLAN-624 rename is in progress.
+- Python changes use nanobind and preserve the existing public API.
 - GUI changes use the Filament path and require artifact inspection when rendering,
   interaction, or capture behavior changes.
 

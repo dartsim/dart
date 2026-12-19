@@ -1,5 +1,9 @@
 # Decisions
 
+> Historical plan. Follow the [current dashboard](../../plans/dashboard.md)
+> and [release target](../../onboarding/release-management.md#release-target)
+> for new work, including compatibility requirements.
+
 The maintainer took the decisions below one at a time, starting on 2026-10-10,
 after read-only research and independent reviews; D13 was amended on
 2026-10-12, D2, D3, D6, D7, D14, D20 and D30 on 2026-10-19 (see

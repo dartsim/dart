@@ -77,13 +77,11 @@ msgstr ""
 #: ../../dart/developer_guide/code_style_guide.rst:30
 #: 9221ce67949b49839ed4f7562d4d39bc
 msgid ""
-"Existing bindings retain their current names until PLAN-624's rename; new "
-"DART 7 APIs follow the Python API design's snake_case and property conventions. "
+"Keep existing binding names and call signatures compatible. "
 "C++ namespaces are exposed as Python modules, such as "
 "``dartpy.simulation`` and ``dartpy.utils``."
 msgstr ""
-"기존 바인딩은 PLAN-624의 이름 변경 전까지 현재 이름을 유지하며, 새로운 DART 7 API는 Python API 설계의 "
-"snake_case와 속성 규칙을 따릅니다. C++ "
+"기존 바인딩의 이름과 호출 시그니처의 호환성을 유지하세요. C++ "
 "네임스페이스는 ``dartpy.simulation`` 과 ``dartpy.utils`` 같은 Python 모듈로 노출됩니다."
 
 #: ../../dart/developer_guide/code_style_guide.rst:34

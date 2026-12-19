@@ -481,7 +481,7 @@ python3 scripts/check_soft_body_performance_regressions.py \
 ## Many-World Step Loops
 
 The portable driver uses DART 6.20 C++ APIs so the same workload can run
-against the pre-refactor revision and DART 7 revisions. Each outer step advances
+against the pre-refactor and development revisions. Each outer step advances
 K independent Worlds in sequence, then reads every body's world transform and
 every contact's point, normal, force and penetration depth. Ir, allocations,
 requested bytes and wall milliseconds are reported per outer step across all K
@@ -525,8 +525,7 @@ to the nightly tier.
 
 [`tools/perf/dartpy_loop_bench.py`](../../tools/perf/dartpy_loop_bench.py) uses
 pyperf to time stepping plus reading body transforms and contacts from Python.
-It uses the current DART 6-style dartpy spelling so the DART 7 migration
-codemod can later convert this runnable workload. The detector is pinned to
+It uses the current dartpy API. The detector is pinned to
 DART, and world setup and warm-up stay outside the timed loop.
 
 ```bash
@@ -642,7 +641,7 @@ For Gazebo-path claims, use `--gz-preset` as described in
 
 ## Remaining Deformable Gates
 
-The unmet full-parity goal targets DART 7.0 in
+The unmet full-parity goal remains open in
 [PLAN-622](../plans/dashboard.md#plan-622-dart-6-deformable-body-feature-and-performance).
 The [deformable-body design](../design/dart6_deformable_body.md) owns the
 model scope, measured layout decisions, and pre-default collision contract.

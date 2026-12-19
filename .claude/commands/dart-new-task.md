@@ -77,9 +77,8 @@ Read these files first:
 - **Refactor**: No behavior changes
 - **Feature**: Add tests + docs
 - **Scope**: Follow the resolved branch's `AGENTS.md` compatibility and
-  approval rules: on `main` that includes approved PLAN-624 work; release
-  branches take compatible maintenance, dependency minimization, CI, docs,
-  and fixes.
+  approval rules. Develop compatible additions on `main`. Release branches
+  take compatible maintenance, dependency minimization, CI, docs, and fixes.
 
 ## Output
 

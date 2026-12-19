@@ -1,10 +1,9 @@
 # DART 7 Python-first API and core contracts
 
-This document owns the durable rationale and rules for the DART 7.0 Python API
-(`dartpy`), and for the core-engine contracts that API relies on. Active
-sequencing, packets and gates live in the
-[DART 7.0 project home](../dev_tasks/dart7_python_first/README.md) and the
-[plan dashboard](../plans/dashboard.md).
+This proposal records the Python API and core-engine design explored in
+October. For current compatibility requirements and release scope, see the
+[plan dashboard](../plans/dashboard.md#plan-624-dart-6-api-compatibility).
+The design below does not authorize breaking existing APIs.
 
 ## Goals and boundary
 

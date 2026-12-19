@@ -12,7 +12,7 @@ Delegate by default under `docs/ai/orchestration.md`; honor a per-task
 ## Project Profile
 
 - **WHAT**: C++17 robotics physics engine with dartpy bindings (nanobind)
-- **WHY**: A Python-first DART 7 that stays compatible with Gazebo/gz-physics
+- **WHY**: Compatible DART 6 releases for C++, Python and Gazebo/gz-physics users
 - **HOW**: Use repository `pixi run ...` tasks; run `pixi run lint` before commits
 
 ## Quick Commands
@@ -59,19 +59,15 @@ the repository root to the working directory.
 
 - Branch from the resolved target into a non-tracking topic branch
   (`origin/main` by default); never commit directly to `main` or `release-*`.
-- `main` is the Python-first DART 7 line ([PLAN-624](docs/plans/dashboard.md));
-  `release-6.20` is the DART 6 maintenance line and keeps its own checkout's rules.
-- On `main`, preserve C++17, the nanobind binder, `dart::utils` parsers, Filament,
-  installed headers, package components (including legacy forwarding components),
-  and source and behavior compatibility of the C++ API used by Gazebo/gz-physics
-  and gz-sim. Public-API, ABI-layout, and default-behavior changes need
-  maintainer approval. PLAN-624 already approves these:
-  - the dartpy clean break;
-  - the OSG-to-Filament renderer replacement merged in #3696;
-  - labeled default-behavior changes behind its gates; and
-  - until 7.0.0 is packaged, ABI-layout changes in classes Gazebo neither
-    subclasses nor reads, gated by the API inventory check and the unpatched
-    Gazebo lanes.
+- Use `main` for the next DART 6 minor release. The `release-6.20` branch
+  maintains the existing line under its own checkout's rules.
+- Preserve C++17, nanobind, `dart::utils` parsers, Filament, installed headers,
+  package components (including legacy forwarding components), public C++
+  and Python APIs, default behavior and Gazebo/gz-physics compatibility.
+  Follow the [ABI window](docs/onboarding/release-management.md#abi-window).
+  Review existing differences from the released API before packaging.
+  Public API, ABI-layout and default-behavior changes require maintainer
+  approval. Earlier major-release plans do not authorize breaking changes.
 - dartpy uses nanobind as its only binder, under `python/dartpy/`; follow
   `docs/onboarding/python-bindings.md`.
 - New fixes land on `main`; backports to a `release-*` branch use
