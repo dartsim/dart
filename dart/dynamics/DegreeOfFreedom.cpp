@@ -466,6 +466,18 @@ double DegreeOfFreedom::getDampingCoefficient() const
 }
 
 //==============================================================================
+void DegreeOfFreedom::setArmature(double armature)
+{
+  mJoint->setArmature(mIndexInJoint, armature);
+}
+
+//==============================================================================
+double DegreeOfFreedom::getArmature() const
+{
+  return mJoint->getArmature(mIndexInJoint);
+}
+
+//==============================================================================
 void DegreeOfFreedom::setCoulombFriction(double _friction)
 {
   mJoint->setCoulombFriction(mIndexInJoint, _friction);

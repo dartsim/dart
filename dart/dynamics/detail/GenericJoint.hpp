@@ -251,6 +251,7 @@ void GenericJoint<ConfigSpaceT>::setAspectProperties(
     setRestPosition(i, properties.mRestPositions[i]);
     setDampingCoefficient(i, properties.mDampingCoefficients[i]);
     setCoulombFriction(i, properties.mFrictions[i]);
+    this->setArmature(i, properties.mArmatures[i]);
   }
 }
 
@@ -1768,6 +1769,26 @@ Eigen::VectorXd GenericJoint<ConfigSpaceT>::getDampingCoefficients() const
 
 //==============================================================================
 template <class ConfigSpaceT>
+void GenericJoint<ConfigSpaceT>::setArmatures(const Eigen::VectorXd& armatures)
+{
+  if (static_cast<size_t>(armatures.size()) != getNumDofs()) {
+    GenericJoint_REPORT_DIM_MISMATCH(setArmatures, armatures);
+    return;
+  }
+
+  for (auto i = 0u; i < getNumDofs(); ++i)
+    this->setArmature(i, armatures[i]);
+}
+
+//==============================================================================
+template <class ConfigSpaceT>
+Eigen::VectorXd GenericJoint<ConfigSpaceT>::getArmatures() const
+{
+  return Base::mAspectProperties.mArmatures;
+}
+
+//==============================================================================
+template <class ConfigSpaceT>
 void GenericJoint<ConfigSpaceT>::setCoulombFriction(
     size_t index, double friction)
 {
@@ -1911,6 +1932,9 @@ GenericJoint<ConfigSpaceT>::GenericJoint(const Properties& properties)
     mTotalForce(Vector::Zero()),
     mTotalImpulse(Vector::Zero())
 {
+  // The vector lives in this joint, including when its properties are reset.
+  Joint::mArmatureData = Base::mAspectProperties.mArmatures.data();
+
   for (auto i = 0u; i < NumDofs; ++i)
     mDofs[i] = this->createDofPointer(i);
 
@@ -2209,7 +2233,10 @@ void GenericJoint<ConfigSpaceT>::updateInvProjArtInertiaDynamic(
 {
   // Projected articulated inertia
   const JacobianMatrix& Jacobian = getRelativeJacobianStatic();
-  const Matrix projAI = Jacobian.transpose() * artInertia * Jacobian;
+  Matrix projAI = Jacobian.transpose() * artInertia * Jacobian;
+
+  // Armature: inertia added to each degree of freedom
+  projAI += Base::mAspectProperties.mArmatures.asDiagonal();
 
   // Inversion of projected articulated inertia
   mInvProjArtInertia = math::inverse<ConfigSpaceT>(projAI);
@@ -2278,7 +2305,9 @@ void GenericJoint<ConfigSpaceT>::updateInvProjArtInertiaImplicitDynamic(
   const JacobianMatrix& Jacobian = getRelativeJacobianStatic();
   Matrix projAI = Jacobian.transpose() * artInertia * Jacobian;
 
-  // Add additional inertia for implicit damping and spring force
+  // Add the armature, and additional inertia for implicit damping and spring
+  // force
+  projAI += Base::mAspectProperties.mArmatures.asDiagonal();
   projAI += (timeStep * Base::mAspectProperties.mDampingCoefficients
              + timeStep * timeStep * Base::mAspectProperties.mSpringStiffnesses)
                 .asDiagonal();
@@ -2688,6 +2717,10 @@ void GenericJoint<ConfigSpaceT>::updateForceID(
 {
   this->mAspectState.mForces
       = getRelativeJacobianStatic().transpose() * bodyForce;
+
+  // Armature force
+  this->mAspectState.mForces += Base::mAspectProperties.mArmatures.cwiseProduct(
+      getAccelerationsStatic());
 
   // Implicit damping force:
   //   tau_d = -Kd * dq - Kd * h * ddq
