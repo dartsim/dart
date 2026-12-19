@@ -34,11 +34,10 @@ and compatibility detail in the owner docs named by `AGENTS.md`.
 
 ## Compatibility First
 
-- `main` is the Python-first DART 7 line: its Python API may change as the
-  DART 7 design doc records, while the C++ API that Gazebo/gz-physics and
-  gz-sim use, installed headers, and package components stay compatible. Any
-  other breaking change needs explicit maintainer acceptance. `release-6.20`
-  is a DART 6 compatibility lane.
+- Develop compatible DART 6 additions on `main`. Keep C++ and Python APIs,
+  installed headers, package components, default behavior and Gazebo support
+  compatible. Resolve differences from the released line before packaging.
+  Follow the branch's `AGENTS.md` for approvals and ABI constraints.
 - dartpy uses the approved nanobind binder exclusively on `main`; release
   branches keep the binder they shipped with. Binder contracts live in
   `docs/onboarding/python-bindings.md`.

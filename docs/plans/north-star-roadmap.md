@@ -1,7 +1,7 @@
 # DART North-Star Roadmap
 
-`main` is the Python-first DART 7 development line; `release-6.20` remains the
-DART 6 maintenance lane.
+Develop compatible additions for the next DART 6 minor on `main`.
+Use `release-6.20` for maintenance fixes.
 
 ## Sequencing Principles
 

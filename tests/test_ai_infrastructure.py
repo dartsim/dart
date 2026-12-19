@@ -808,16 +808,18 @@ def _release_line_rollover():
     )
 
 
-@pytest.mark.parametrize(
-    "rows",
-    [
-        (
-            "| `main` | Development | `7.0.0` |",
-            "| `main` | Development | `7.1.0` |",
-        ),
-        _release_line_rollover(),
-    ],
-)
+def _main_rollover():
+    """Exercise the actual development heading and the next minor after it."""
+    target = infra.read_release_target(ROOT, [])
+    assert target is not None and target[:2] == ("main", "Development")
+    major, minor, _ = map(int, target[2].split("."))
+    return (
+        f"| `main` | Development | `{target[2]}` |",
+        f"| `main` | Development | `{major}.{minor + 1}.0` |",
+    )
+
+
+@pytest.mark.parametrize("rows", [_main_rollover(), _release_line_rollover()])
 def test_release_references_accept_release_metadata_only_rollover(
     tmp_path, rows, monkeypatch
 ):
@@ -2238,8 +2240,8 @@ def test_boolean_schema_versions_are_rejected():
     ("field", "value", "expected"),
     [
         ("schema_version", 1, "`schema_version` must be 2"),
-        ("profile", "main", "`profile` must be 'dart7'"),
-        ("profile", "dart6", "`profile` must be 'dart7'"),
+        ("profile", "main", "`profile` must be 'dart6'"),
+        ("profile", "dart7", "`profile` must be 'dart6'"),
         ("base_ref", "origin/main", "keys must be"),
     ],
 )
@@ -7248,7 +7250,7 @@ def test_doctor_report_inventories_model_context_and_visual_harness():
         "muse",
     }
     assert report["profile"] == {
-        "name": "dart7",
+        "name": "dart6",
         "cpp_standard": "C++17",
         "python_binding": "nanobind",
         "optional_python_bindings": [],
@@ -7376,7 +7378,7 @@ def test_doctor_print_distinguishes_capture_and_native_window_prerequisites(caps
         ("{", "invalid JSON"),
         ("null", "top level must be an object"),
         ("[]", "top level must be an object"),
-        ('{"profile": "main"}', "`profile` must be 'dart7'"),
+        ('{"profile": "main"}', "`profile` must be 'dart6'"),
     ],
 )
 def test_doctor_does_not_claim_a_profile_when_invalid(
@@ -8643,6 +8645,24 @@ def scenario_data():
     return _scenario_data()
 
 
+@pytest.fixture
+def scenario_release_target(release_reference_target, tmp_path, monkeypatch):
+    """Keep the 6.x and 7.x prompt examples on a fixed pair of active majors."""
+    target = infra.read_release_target(tmp_path, [])
+    assert target == ("main", "Development", "7.0.0")
+    monkeypatch.setattr(infra, "read_release_target", lambda root, errors: target)
+
+
+def test_scenario_rejects_live_release_target(scenario_data):
+    target = infra.read_release_target(ROOT, [])
+    assert target is not None
+    scenario_data["scenarios"][0]["prompt_class"] = f"Inspect {target[2]} checkout"
+
+    assert infra.exercise_scenarios(ROOT, scenario_data, emit=False) == [
+        "scenario `orientation`: prompt_class must be release-neutral; use DART"
+    ]
+
+
 @pytest.mark.parametrize(
     "scenario_id",
     [item["id"] for item in _scenario_data()["scenarios"]],
@@ -8661,6 +8681,7 @@ def test_every_scenario_rejects_pinned_prompt(scenario_data, scenario_id):
     )
 
 
+@pytest.mark.usefixtures("scenario_release_target")
 @pytest.mark.parametrize(
     "version",
     [
@@ -8695,6 +8716,7 @@ def test_scenario_rejects_concrete_version_tokens(scenario_data, version):
     )
 
 
+@pytest.mark.usefixtures("scenario_release_target")
 @pytest.mark.parametrize(
     "prompt",
     [
@@ -8748,6 +8770,7 @@ def test_scenario_rejects_qualified_version_prompts(scenario_data, prompt):
     ]
 
 
+@pytest.mark.usefixtures("scenario_release_target")
 @pytest.mark.parametrize(
     "prompt",
     [
@@ -8922,27 +8945,25 @@ def test_full_infrastructure_check_rejects_pinned_scenario_prompt(
     )
 
 
-@pytest.mark.parametrize(("version", "expected"), [("7.0.0", []), ("8.0.0", 1)])
-def test_main_release_target_matches_branch_profile(tmp_path, version, expected):
-    owner = tmp_path / "docs/onboarding/release-management.md"
-    owner.parent.mkdir(parents=True)
+@pytest.mark.parametrize(("version", "matches"), [("6.21.0", True), ("7.0.0", False)])
+def test_main_release_target_matches_branch_profile(
+    release_reference_target, tmp_path, version, matches
+):
+    owner = release_reference_target
     owner.write_text(
-        (ROOT / "docs/onboarding/release-management.md")
-        .read_text(encoding="utf-8")
-        .replace("`7.0.0`", f"`{version}`", 1),
-        encoding="utf-8",
+        owner.read_text().replace("`7.0.0`", f"`{version}`"), encoding="utf-8"
     )
-    profile = tmp_path / "docs/ai/branch-profile.json"
-    profile.parent.mkdir(parents=True)
-    profile.write_text(json.dumps({"profile": "dart7"}), encoding="utf-8")
+    profile = Path("docs/ai/branch-profile.json")
+    (tmp_path / profile).parent.mkdir(parents=True)
+    (tmp_path / profile).write_bytes((ROOT / profile).read_bytes())
     errors = []
 
     infra.check_release_target_profile(tmp_path, errors)
 
-    if expected == []:
+    if matches:
         assert errors == []
     else:
-        assert len(errors) == 1 and "branch profile `dart7`" in errors[0]
+        assert len(errors) == 1 and "branch profile `dart6`" in errors[0]
 
 
 @pytest.mark.parametrize(

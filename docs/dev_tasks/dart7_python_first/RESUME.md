@@ -1,5 +1,9 @@
 # Resume
 
+> Historical plan. Follow the [current dashboard](../../plans/dashboard.md)
+> and [release target](../../onboarding/release-management.md#release-target)
+> for new work, including compatibility requirements.
+
 ## Current state (2026-10-24)
 
 M0 exited on 2026-10-14, when the scope artifacts

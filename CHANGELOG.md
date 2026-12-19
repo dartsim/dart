@@ -2,9 +2,13 @@
 
 <!-- On main, add entries as changelog.d/ fragments (see changelog.d/README.md); release-* branches edit this file directly. -->
 
-## DART 7
+## DART 6
 
-### [DART 7.0.0 (Unreleased)](https://github.com/dartsim/dart/milestone/105)
+### [DART 6.21.0 (Unreleased)](https://github.com/dartsim/dart/milestone/111)
+
+These notes track the development branch since 6.20.1. Some fixes also
+shipped in the maintenance releases listed below. Changes that break existing
+APIs need resolution before release.
 
 * Breaking Changes
 
@@ -49,7 +53,7 @@
     `dart/utils/urdf/BackwardCompatibility.hpp` directly.
     [#3863](https://github.com/dartsim/dart/pull/3863)
 
-  * DART 7 replaces the OSG renderer with the Filament-backed `dart::gui`
+  * The development branch replaces the OSG renderer with the Filament-backed `dart::gui`
     viewer, including world-node callbacks, widgets, manipulation, DPI
     scaling, and display-free Linux capture. The `gui-osg` component
     (`dart-gui-osg` target), its installed `dart/gui/osg` headers, the
@@ -65,8 +69,7 @@
     libpng, libjpeg, and Dear ImGui 1.92.8 or newer. Rendering without a usable
     graphics backend raises `dart::gui::RenderingUnavailableError`
     (`dartpy.gui.RenderingUnavailableError`) naming the missing system
-    packages. The `dartpy.gui` bindings are interim; DART 7's Python rendering
-    API replaces them before release.
+    packages.
     `DART_ENABLE_GUI_SMOKE_TESTS` (default `OFF`) replaces
     `DART_ENABLE_GUI_OSG_SMOKE_TESTS`; enable it to build the capture smoke test
     on a host with a graphics device.
@@ -367,7 +370,7 @@
     with `ValidationError` (`ValueError`), `NotFoundError` (`KeyError`) and
     `OperationError` (`RuntimeError`) branches and the `WorldBusyError`,
     `ModelFrozenError`, `CheckpointMismatchError` and `NameConflictError`
-    types that later DART 7 work raises. C++ `std::invalid_argument` and
+    exception types. C++ `std::invalid_argument` and
     `std::length_error` translate to `ValidationError`; `std::runtime_error`,
     `std::logic_error` and any other `std::exception` translate to
     `OperationError`; `dartpy.gui.RenderingUnavailableError` and
@@ -571,7 +574,7 @@
     3.0.0.
 
   * The installed CMake package accepts version requests from 6.0 up to the
-    installed version, so `find_package(DART 6.10)` finds DART 7. `EXACT`
+    installed version, including `find_package(DART 6.10)`. `EXACT`
     requests and version ranges keep their meaning.
     [#3725](https://github.com/dartsim/dart/pull/3725)
 
@@ -612,7 +615,178 @@
     from 1.12.1 to 1.13.2.
     [#3792](https://github.com/dartsim/dart/pull/3792)
 
-## DART 6
+### [DART 6.20.4 (2026-11-29)](https://github.com/dartsim/dart/milestone/109?closed=1)
+
+DART 6.20.4 prevents memory corruption when a voxel-grid occupancy update
+encounters a very long ray. The Linux dartpy wheels now use urdfdom 6.0.1,
+load URDF 1.1 and 1.2 files that use supported geometry, and report parser
+errors safely.
+
+* Dynamics
+
+  * `VoxelGridShape::updateOccupancy()` no longer corrupts memory on very
+    long rays or point clouds containing them. Rays that cross more than
+    about 100,000 voxels are skipped with a warning (their endpoints are not
+    marked occupied), and the other points of a cloud are still inserted.
+    [#3947](https://github.com/dartsim/dart/pull/3947)
+
+* Python
+
+  * dartpy's Linux wheels now build urdfdom 6.0.1. URDF parser errors no
+    longer treat URDF text as a printf format string, and files that declare
+    URDF 1.1 or 1.2 load; geometry DART does not support, such as capsules,
+    still fails to load. URDF 1.0 files load as before.
+    [#3948](https://github.com/dartsim/dart/pull/3948)
+
+* Build
+
+  * Fix the GCC 15 Release build with AVX enabled when compiling contact
+    inverse dynamics.
+    [#3999](https://github.com/dartsim/dart/pull/3999)
+
+### [DART 6.20.3 (2026-10-24)](https://github.com/dartsim/dart/milestone/108?closed=1)
+
+DART 6.20.3 is a patch release on the DART 6 line. It fixes contacts for small
+multi-sphere shapes and offers opt-in double-precision Bullet for reliable
+centimeter-scale contacts with float heightmaps. The default Bullet selection
+and native ABI remain unchanged. Enabling `DART_BULLET_FLOAT64=ON` requires
+Bullet 3.17 or newer, rebuilding native Bullet consumers, and using one Bullet
+precision throughout each process.
+
+* Collision
+
+  * Add opt-in double-precision system Bullet selection with
+    `DART_BULLET_FLOAT64=ON` to keep centimeter-scale shapes in contact with
+    heightmaps. The default keeps the existing Bullet ABI; changing precision
+    requires rebuilding consumers of DART's Bullet headers, conversion
+    functions, or native object accessors. A process must use one Bullet
+    precision throughout. Float heightmaps now work with double-precision
+    Bullet 3.17 or newer, and multi-sphere shapes smaller than Bullet's default
+    margin get correct contacts.
+    [#3915](https://github.com/dartsim/dart/pull/3915)
+
+### [DART 6.20.2 (2026-10-19)](https://github.com/dartsim/dart/milestone/107?closed=1)
+
+DART 6.20.2 is a patch release on the DART 6 line. It fixes point masses added
+with `SoftBodyNode::addPointMass()` reading and writing their state out of
+bounds, `BalanceConstraint` reading past the empty list that
+`Skeleton::getSupportIndices()` returned, shapes reporting zero-size or stale
+bounding boxes, bodies that start at rest falling asleep late after an edit in
+another `World`, and undefined behavior in custom collision-detector and
+contact-surface-handler deleters. SDF joints that mimic only some of their axes
+keep their other axes under normal control. The rest of the release makes DART
+easier to package: `find_package(DART)` no longer needs pkg-config, builds work
+again with Ubuntu 22.04's assimp and Bullet packages, GCC builds keep the linker
+flags from `LDFLAGS`, `DART_BUILD_EXAMPLES` and `DART_BUILD_TUTORIALS` can skip
+the C++ examples and tutorials, headers-only installations include DART's
+generated headers, and Release builds against Eigen 5 no longer fail. MSVC
+projects that link DART now inherit `/permissive-` and `/Zc:twoPhase-`, so
+DART's templates compile there. Windows source builds of dartpy work with Ninja
+and NMake, and CMake builds of dartpy report the DART version in
+`dartpy.__version__`. There is no API or ABI change, so code built against
+6.20.1 runs unchanged.
+
+* Collision
+
+  * Fix undefined behavior when a custom deleter of a replaced collision
+    detector or contact surface handler reads the constraint solver's
+    current one.
+    [#3820](https://github.com/dartsim/dart/pull/3820)
+
+* Simulation
+
+  * Bodies that start at rest fall asleep within their `World`'s first steps
+    even when a skeleton outside that `World` changes in between, such as a
+    body renamed or a mass changed in another `World`. Before, such an edit
+    delayed their sleep by about `DeactivationOptions::mTimeUntilSleep`.
+    [#3840](https://github.com/dartsim/dart/pull/3840)
+
+* Dynamics
+
+  * Point masses added with `SoftBodyNode::addPointMass()` no longer read or
+    write their state out of bounds, and they now appear in the soft mesh
+    and the skeleton version. `removeAllPointMasses()` no longer leaks the
+    removed point masses.
+    [#3813](https://github.com/dartsim/dart/pull/3813)
+
+  * Line segments built from two points, planes built from a normal and a
+    point, point clouds, and custom shapes built on the default `Shape`
+    constructor now always compute their bounding box on the first query,
+    instead of possibly returning a zero-size box at the shape's origin.
+    Custom shapes also compute their volume instead of possibly returning
+    zero.
+    [#3819](https://github.com/dartsim/dart/pull/3819)
+
+  * `Skeleton::getSupportIndices()` now names the end effector behind each
+    support polygon vertex instead of returning an empty list, so
+    `BalanceConstraint` no longer reads past its end.
+    [#3823](https://github.com/dartsim/dart/pull/3823)
+
+  * A `LineSegmentShape` built from two points now reports `LINE_SEGMENT`
+    from the deprecated `getShapeType()`, like one built from a thickness.
+    [#3823](https://github.com/dartsim/dart/pull/3823)
+
+  * Line segment and point cloud shapes now report bounding boxes that
+    include vertices and points edited after a query, and clearing a point
+    cloud now refreshes collision geometry.
+    [#3826](https://github.com/dartsim/dart/pull/3826)
+
+* Parsers
+
+  * SDF joints that mimic only some of their axes, such as a universal
+    joint with an `<axis2>` mimic, keep their other axes under normal
+    control instead of zeroing their commands. Each mimic now follows the
+    axes the file names: `<axis>` or `<axis2>` picks the follower axis, and
+    the mimic's `axis` attribute picks the reference axis. A `<mimic>` on a
+    joint without DoFs, such as a fixed joint, is ignored with a warning
+    instead of indexing out of bounds.
+    [#3831](https://github.com/dartsim/dart/pull/3831)
+
+* Build
+
+  * `find_package(DART)` no longer requires pkg-config: without it, the
+    installed package reads assimp's version from assimp's own CMake package.
+    [#3830](https://github.com/dartsim/dart/pull/3830)
+
+  * Restore builds with Ubuntu 22.04's assimp and Bullet packages, which
+    failed to configure on assimp and skipped the `collision-bullet` component.
+    The minimum assimp is now 5.2.0 and the minimum Bullet 3.05, because
+    upstream assimp 5.2.2 reports itself as 5.2.0 and Bullet 3.06 as 3.05.
+    [#3830](https://github.com/dartsim/dart/pull/3830)
+
+  * GCC builds append `-Wl,--no-undefined` to the shared-library linker flags
+    instead of replacing them, so flags from `LDFLAGS` reach DART's libraries.
+    [#3830](https://github.com/dartsim/dart/pull/3830)
+
+  * Add `DART_BUILD_EXAMPLES` and `DART_BUILD_TUTORIALS` (default `ON`); `OFF`
+    skips the C++ examples or tutorials, which MSVC builds by default.
+    [#3830](https://github.com/dartsim/dart/pull/3830)
+
+  * MSVC projects that link the installed `dart` CMake target inherit
+    `/permissive-` and `/Zc:twoPhase-`, the conformance options DART is
+    compiled with, so DART's templates compile in those projects:
+    [#1622](https://github.com/dartsim/dart/issues/1622),
+    [#3685](https://github.com/dartsim/dart/pull/3685)
+
+  * Include the generated `dart/config.hpp` and
+    `dart/utils/urdf/BackwardCompatibility.hpp` in headers-only installations.
+    [#3811](https://github.com/dartsim/dart/pull/3811)
+
+  * Release builds against Eigen 5 no longer fail under the default
+    warnings-as-errors setting, which stopped at the runtime `JacobiSVD`
+    options Eigen 5 deprecates, and the C++ tests pass against Eigen 5.
+    [#3834](https://github.com/dartsim/dart/pull/3834)
+
+* Python
+
+  * Source builds of `dartpy` on Windows work with the Ninja and NMake
+    generators, and the `DARTPY_BUILD_TEMP` environment variable moves the
+    CMake build tree, for example to a larger disk.
+    [#3686](https://github.com/dartsim/dart/pull/3686)
+
+  * CMake development builds report the DART version in `dartpy.__version__`
+    instead of an empty string. Explicit packaging versions remain supported.
+    [#3809](https://github.com/dartsim/dart/pull/3809)
 
 ### [DART 6.20.1 (2026-10-18)](https://github.com/dartsim/dart/milestone/106?closed=1)
 

@@ -6,7 +6,7 @@ slice:
 
 * Wall-time dashboard:
   `https://dartsim.github.io/dart/performance/dart6/ <https://dartsim.github.io/dart/performance/dart6/>`_
-* Deterministic instruction-count and allocation dashboard for main (DART 7):
+* Deterministic instruction-count and allocation dashboard for main:
   `https://dartsim.github.io/dart/performance/dart7-ir/ <https://dartsim.github.io/dart/performance/dart7-ir/>`_;
   the DART 6 history stays at
   `https://dartsim.github.io/dart/performance/dart6-ir/ <https://dartsim.github.io/dart/performance/dart6-ir/>`_
@@ -35,7 +35,7 @@ Scope
 
 The DART 6 dashboard tracks bounded, CPU-only Google Benchmark rows on
 maintained ``release-6.*`` branches. These benchmark surfaces are shared with
-``main``, the DART 7 development branch:
+the development branch ``main``:
 
 * **Benchmark baseline** - the empty Google Benchmark target, used as runner
   overhead context.

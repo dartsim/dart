@@ -46,7 +46,7 @@ applicable.
    assumptions exist here; otherwise make the smallest branch-scoped fix.
    Follow the resolved branch's compatibility rules in `AGENTS.md`,
    preserving C++17, its dartpy binder and GUI backend (nanobind and Filament
-   on `main` and DART 7 release branches; pybind11 and OSG on `release-6.20`),
+   on `main`, pybind11 and OSG on `release-6.20`),
    `dart::utils`, and downstream Gazebo/gz-physics behavior.
 5. Explain why the failure was not caught earlier and whether workflow coverage should change.
 6. Run `pixi run lint` and release-relevant build/tests.
