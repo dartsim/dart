@@ -2380,7 +2380,14 @@ double BodyNode::computeKineticEnergy() const
   const Eigen::Vector6d& V = getSpatialVelocity();
   const Eigen::Matrix6d& G = mAspectProperties.mInertia.getSpatialTensor();
 
-  return 0.5 * V.dot(G * V);
+  // Kinetic energy of the armature of the parent joint
+  double armatureEnergy = 0.0;
+  for (std::size_t i = 0; i < mParentJoint->getNumDofs(); ++i) {
+    const double dq = mParentJoint->getVelocity(i);
+    armatureEnergy += 0.5 * mParentJoint->getArmature(i) * dq * dq;
+  }
+
+  return 0.5 * V.dot(G * V) + armatureEnergy;
 }
 
 //==============================================================================

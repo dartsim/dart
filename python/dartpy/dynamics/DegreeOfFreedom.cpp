@@ -2,6 +2,8 @@
 #include "detail/dart_nb.hpp"
 // clang-format on
 
+#include "detail/armature.hpp"
+
 #include <nanobind/stl/pair.h>
 
 /*
@@ -451,6 +453,18 @@ void DegreeOfFreedom(nb::module_& m)
           "getDampingCoefficient",
           +[](const dart::dynamics::DegreeOfFreedom* self) -> double {
             return self->getDampingCoefficient();
+          })
+      .def(
+          "setArmature",
+          +[](dart::dynamics::DegreeOfFreedom* self, double armature) {
+            dartnb::checkArmature(armature);
+            self->setArmature(armature);
+          },
+          nb::arg("armature"))
+      .def(
+          "getArmature",
+          +[](const dart::dynamics::DegreeOfFreedom* self) -> double {
+            return self->getArmature();
           })
       .def(
           "setCoulombFriction",

@@ -729,8 +729,7 @@ bool BoxedLcpConstraintSolver::solveMatrixFreeContactGroup(
                  && skel->getNumDofs() == 6u
                  && body->getParentBodyNode() == nullptr
                  && body->getNumChildBodyNodes() == 0u
-                 && skel->getCachedRootFreeJoint() != nullptr
-                 && parentJoint != nullptr
+                 && skel->hasFreeRootWithoutArmature() && parentJoint != nullptr
                  && hasSupportedActuatorTypes(parentJoint);
         };
 
@@ -1169,7 +1168,7 @@ void BoxedLcpConstraintSolver::solveConstrainedGroup(ConstrainedGroup& group)
           && directSkeleton->getNumDofs() == 6u
           && directBody->getParentBodyNode() == nullptr
           && directBody->getNumChildBodyNodes() == 0u
-          && directSkeleton->getCachedRootFreeJoint() != nullptr
+          && directSkeleton->hasFreeRootWithoutArmature()
           && parentJoint != nullptr
           && (parentJoint->getActuatorType() == dynamics::Joint::FORCE
               || parentJoint->getActuatorType() == dynamics::Joint::PASSIVE);
