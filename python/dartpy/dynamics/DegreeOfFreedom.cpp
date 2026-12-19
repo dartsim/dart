@@ -2,6 +2,8 @@
 #include "detail/dart_nb.hpp"
 // clang-format on
 
+#include "detail/armature.hpp"
+
 #include <nanobind/stl/pair.h>
 
 /*
@@ -455,6 +457,7 @@ void DegreeOfFreedom(nb::module_& m)
       .def(
           "setArmature",
           +[](dart::dynamics::DegreeOfFreedom* self, double armature) {
+            dartnb::checkArmature(armature);
             self->setArmature(armature);
           },
           nb::arg("armature"))

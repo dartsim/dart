@@ -179,6 +179,47 @@ def test_armature():
     assert joint.getAcceleration(0) == pytest.approx(1.0 / (0.1 + 0.4))
 
 
+@pytest.mark.parametrize("index", [-1, 1])
+def test_armature_invalid_index(index):
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createRevoluteJointAndBodyNodePair()
+    joint.setArmature(0, 0.3)
+    with pytest.raises(IndexError):
+        joint.getArmature(index)
+    with pytest.raises(IndexError):
+        joint.setArmature(index, 0.4)
+    assert joint.getArmature(0) == pytest.approx(0.3)
+
+
+@pytest.mark.parametrize("values", [np.array([]), np.array([0.1, 0.2])])
+def test_armature_invalid_length(values):
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createRevoluteJointAndBodyNodePair()
+    joint.setArmature(0, 0.3)
+    with pytest.raises(ValueError):
+        joint.setArmatures(values)
+    assert joint.getArmature(0) == pytest.approx(0.3)
+
+
+@pytest.mark.parametrize("invalid", [-0.1, np.nan, np.inf])
+def test_armature_invalid_value(invalid):
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createBallJointAndBodyNodePair()
+    values = np.array([0.1, 0.2, 0.3])
+    joint.setArmatures(values)
+    with pytest.raises(ValueError):
+        joint.setArmature(0, invalid)
+    with pytest.raises(ValueError):
+        skel.getDof(1).setArmature(invalid)
+    with pytest.raises(ValueError):
+        joint.setArmatures(np.array([0.4, invalid, 0.5]))
+    np.testing.assert_array_equal(joint.getArmatures(), values)
+    properties = joint.getGenericJointProperties()
+    with pytest.raises(ValueError):
+        properties.mArmatures = np.array([0.4, invalid, 0.5])
+    np.testing.assert_array_equal(properties.mArmatures, values)
+
+
 def test_armature_vector():
     skel = dart.dynamics.Skeleton()
     joint, _ = skel.createBallJointAndBodyNodePair()
@@ -187,6 +228,10 @@ def test_armature_vector():
     np.testing.assert_array_equal(joint.getArmatures(), values)
     joint.setArmature(1, 0.4)
     np.testing.assert_array_equal(joint.getArmatures(), [0.1, 0.4, 0.3])
+    properties = joint.getGenericJointProperties()
+    properties.mArmatures = values
+    joint.setProperties(properties)
+    np.testing.assert_array_equal(joint.getArmatures(), values)
 
 
 if __name__ == "__main__":

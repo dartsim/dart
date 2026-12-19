@@ -2,6 +2,8 @@
 #include "detail/dart_nb.hpp"
 // clang-format on
 
+#include "detail/armature.hpp"
+
 #include <nanobind/stl/unique_ptr.h>
 #include <nanobind/stl/vector.h>
 
@@ -64,6 +66,18 @@
 
 namespace dart {
 namespace python {
+
+namespace {
+
+std::size_t checkedArmatureIndex(
+    const dart::dynamics::Joint& joint, std::ptrdiff_t index)
+{
+  if (index < 0 || static_cast<std::size_t>(index) >= joint.getNumDofs())
+    throw nb::index_error("armature index out of range");
+  return static_cast<std::size_t>(index);
+}
+
+} // namespace
 
 void Joint(nb::module_& m)
 {
@@ -971,14 +985,19 @@ void Joint(nb::module_& m)
           nb::arg("index"))
       .def(
           "setArmature",
-          +[](dart::dynamics::Joint* self, std::size_t index, double armature)
-              -> void { return self->setArmature(index, armature); },
+          +[](dart::dynamics::Joint* self,
+              std::ptrdiff_t index,
+              double armature) {
+            const auto dof = checkedArmatureIndex(*self, index);
+            dartnb::checkArmature(armature);
+            self->setArmature(dof, armature);
+          },
           nb::arg("index"),
           nb::arg("armature"))
       .def(
           "getArmature",
-          +[](const dart::dynamics::Joint* self, std::size_t index) -> double {
-            return self->getArmature(index);
+          +[](const dart::dynamics::Joint* self, std::ptrdiff_t index) {
+            return self->getArmature(checkedArmatureIndex(*self, index));
           },
           nb::arg("index"))
       .def(

@@ -2,6 +2,7 @@
 #include "detail/dart_nb.hpp"
 // clang-format on
 
+#include "detail/armature.hpp"
 #include "detail/array.hpp"
 
 #include <nanobind/stl/unique_ptr.h>
@@ -505,10 +506,17 @@
           dartnb::setterArgument(                                              \
               &dart::dynamics::detail::GenericJointUniqueProperties<           \
                   space>::mFrictions))                                         \
-      .def_rw(                                                                 \
+      .def_prop_rw(                                                            \
           "mArmatures",                                                        \
-          &dart::dynamics::detail::GenericJointUniqueProperties<               \
-              space>::mArmatures,                                              \
+          +[](const dart::dynamics::detail::GenericJointUniqueProperties<      \
+              space>& self) -> const auto& { return self.mArmatures; },        \
+          +[](dart::dynamics::detail::GenericJointUniqueProperties<space>&     \
+                  self,                                                        \
+              const space::Vector& armatures) {                                \
+            for (double value : armatures)                                     \
+              dartnb::checkArmature(value);                                    \
+            self.mArmatures = armatures;                                       \
+          },                                                                   \
           dartnb::setterArgument(                                              \
               &dart::dynamics::detail::GenericJointUniqueProperties<           \
                   space>::mArmatures))                                         \
@@ -1305,7 +1313,16 @@
           nb::arg("index"))                                                    \
       .def(                                                                    \
           "setArmatures",                                                      \
-          &dart::dynamics::GenericJoint<space>::setArmatures,                  \
+          +[](dart::dynamics::GenericJoint<space>* self,                       \
+              const Eigen::VectorXd& armatures) {                              \
+            if (static_cast<std::size_t>(armatures.size())                     \
+                != self->getNumDofs())                                         \
+              throw nb::value_error(                                           \
+                  "expected one armature per degree of freedom");              \
+            for (double value : armatures)                                     \
+              dartnb::checkArmature(value);                                    \
+            self->setArmatures(armatures);                                     \
+          },                                                                   \
           nb::arg("armatures"))                                                \
       .def("getArmatures", &dart::dynamics::GenericJoint<space>::getArmatures) \
       .def(                                                                    \
