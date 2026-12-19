@@ -170,14 +170,14 @@ Eigen::Isometry3d expMap(const Eigen::Vector6d& _S);
 Eigen::Isometry3d expAngular(const Eigen::Vector3d& _s);
 
 /// \brief Computes the Rotation matrix from a given expmap vector.
-Eigen::Matrix3d expMapRot(const Eigen::Vector3d& _expmap);
+Eigen::Matrix3d expMapRot(const Eigen::Vector3d& q);
 
 /// \brief Computes the Jacobian of the expmap
-Eigen::Matrix3d expMapJac(const Eigen::Vector3d& _expmap);
+Eigen::Matrix3d expMapJac(const Eigen::Vector3d& q);
 
 /// \brief Computes the time derivative of the expmap Jacobian.
 Eigen::Matrix3d expMapJacDot(
-    const Eigen::Vector3d& _expmap, const Eigen::Vector3d& _qdot);
+    const Eigen::Vector3d& q, const Eigen::Vector3d& qdot);
 
 /// \brief computes the derivative of the Jacobian of the expmap wrt to _qi
 /// indexed dof; _qi \f$ \in \f$ {0,1,2}

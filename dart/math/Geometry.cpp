@@ -439,67 +439,85 @@ Eigen::Vector3d rotatePoint(
 
 #define EPSILON_EXPMAP_THETA 1.0e-3
 
-Eigen::Matrix3d expMapRot(const Eigen::Vector3d& _q)
+Eigen::Matrix3d expMapRot(const Eigen::Vector3d& q)
 {
-  double theta = _q.norm();
+  double theta = q.norm();
 
   Eigen::Matrix3d R = Eigen::Matrix3d::Zero();
-  Eigen::Matrix3d qss = math::makeSkewSymmetric(_q);
+  Eigen::Matrix3d qss = math::makeSkewSymmetric(q);
   Eigen::Matrix3d qss2 = qss * qss;
 
-  if (theta < EPSILON_EXPMAP_THETA)
-    R = Eigen::Matrix3d::Identity() + qss + 0.5 * qss2;
-  else
+  if (theta < EPSILON_EXPMAP_THETA) {
+    const double t2 = theta * theta;
+    const double c1 = 1.0 + t2 * (-1.0 / 6.0 + t2 * (1.0 / 120.0));
+    const double c2 = 0.5 + t2 * (-1.0 / 24.0 + t2 * (1.0 / 720.0));
+    R = Eigen::Matrix3d::Identity() + c1 * qss + c2 * qss2;
+  } else {
     R = Eigen::Matrix3d::Identity() + (sin(theta) / theta) * qss
         + ((1 - cos(theta)) / (theta * theta)) * qss2;
+  }
 
   return R;
 }
 
-Eigen::Matrix3d expMapJac(const Eigen::Vector3d& _q)
+Eigen::Matrix3d expMapJac(const Eigen::Vector3d& q)
 {
-  double theta = _q.norm();
+  double theta = q.norm();
 
   Eigen::Matrix3d J = Eigen::Matrix3d::Zero();
-  Eigen::Matrix3d qss = math::makeSkewSymmetric(_q);
+  Eigen::Matrix3d qss = math::makeSkewSymmetric(q);
   Eigen::Matrix3d qss2 = qss * qss;
 
-  if (theta < EPSILON_EXPMAP_THETA)
-    J = Eigen::Matrix3d::Identity() + 0.5 * qss + (1.0 / 6.0) * qss2;
-  else
+  if (theta < EPSILON_EXPMAP_THETA) {
+    const double t2 = theta * theta;
+    const double c1 = 0.5 + t2 * (-1.0 / 24.0 + t2 * (1.0 / 720.0));
+    const double c2 = (1.0 / 6.0) + t2 * (-1.0 / 120.0 + t2 * (1.0 / 5040.0));
+    J = Eigen::Matrix3d::Identity() + c1 * qss + c2 * qss2;
+  } else {
     J = Eigen::Matrix3d::Identity() + ((1 - cos(theta)) / (theta * theta)) * qss
         + ((theta - sin(theta)) / (theta * theta * theta)) * qss2;
+  }
 
   return J;
 }
 
 Eigen::Matrix3d expMapJacDot(
-    const Eigen::Vector3d& _q, const Eigen::Vector3d& _qdot)
+    const Eigen::Vector3d& q, const Eigen::Vector3d& qdot)
 {
-  double theta = _q.norm();
+  double theta = q.norm();
 
-  Eigen::Matrix3d Jdot = Eigen::Matrix3d::Zero();
-  Eigen::Matrix3d qss = math::makeSkewSymmetric(_q);
+  Eigen::Matrix3d qss = math::makeSkewSymmetric(q);
   Eigen::Matrix3d qss2 = qss * qss;
-  Eigen::Matrix3d qdss = math::makeSkewSymmetric(_qdot);
-  double ttdot = _q.dot(_qdot); // theta*thetaDot
-  double st = sin(theta);
-  double ct = cos(theta);
-  double t2 = theta * theta;
-  double t3 = t2 * theta;
-  double t4 = t3 * theta;
-  double t5 = t4 * theta;
+  Eigen::Matrix3d qdss = math::makeSkewSymmetric(qdot);
+  double ttdot = q.dot(qdot); // theta*thetaDot
 
+  // c1 and c2 multiply Q and Q^2 in J. Their time derivatives are
+  // c3 and c4 times q.dot(qdot), respectively.
+  double c1, c2, c3, c4;
   if (theta < EPSILON_EXPMAP_THETA) {
-    Jdot = 0.5 * qdss + (1.0 / 6.0) * (qss * qdss + qdss * qss);
-    Jdot += (-1.0 / 12) * ttdot * qss + (-1.0 / 60) * ttdot * qss2;
+    const double t2 = theta * theta;
+    c1 = 0.5 + t2 * (-1.0 / 24.0 + t2 * (1.0 / 720.0));
+    c2 = (1.0 / 6.0) + t2 * (-1.0 / 120.0 + t2 * (1.0 / 5040.0));
+    c3 = -1.0 / 12.0 + t2 * (1.0 / 180.0);
+    c4 = -1.0 / 60.0 + t2 * (1.0 / 1260.0);
   } else {
-    Jdot = ((1 - ct) / t2) * qdss
-           + ((theta - st) / t3) * (qss * qdss + qdss * qss);
-    Jdot += ((theta * st + 2 * ct - 2) / t4) * ttdot * qss
-            + ((3 * st - theta * ct - 2 * theta) / t5) * ttdot * qss2;
+    const double st = sin(theta);
+    const double ct = cos(theta);
+    const double t2 = theta * theta;
+    const double t3 = t2 * theta;
+    const double t4 = t3 * theta;
+    const double t5 = t4 * theta;
+
+    c1 = (1 - ct) / t2;
+    c2 = (theta - st) / t3;
+    c3 = (theta * st + 2 * ct - 2) / t4;
+    c4 = (3 * st - theta * ct - 2 * theta) / t5;
   }
 
+  // Both factors are skew-symmetric, so (Q * Qdot)^T = Qdot * Q.
+  const Eigen::Matrix3d product = qss * qdss;
+  Eigen::Matrix3d Jdot = c1 * qdss + c2 * (product + product.transpose());
+  Jdot += c3 * ttdot * qss + c4 * ttdot * qss2;
   return Jdot;
 }
 
