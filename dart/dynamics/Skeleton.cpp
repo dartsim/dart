@@ -3041,6 +3041,10 @@ void Skeleton::updateMassMatrix(std::size_t _treeIdx) const
       }
     }
 
+    // Unit acceleration in column j adds armature only on its diagonal,
+    // independently of how the body (rigid or soft) aggregates its forces.
+    cache.mM(j, j) += cache.mDofs[j]->getArmature();
+
     // Set the acceleration of this DOF back to 0.0
     cache.mDofs[j]->setAcceleration(0.0);
   }
@@ -3132,6 +3136,10 @@ void Skeleton::updateAugMassMatrix(std::size_t _treeIdx) const
           break;
       }
     }
+
+    // Unit acceleration in column j adds armature only on its diagonal,
+    // independently of how the body (rigid or soft) aggregates its forces.
+    cache.mAugM(j, j) += cache.mDofs[j]->getArmature();
 
     // Set the acceleration of this DOF back to 0.0
     cache.mDofs[j]->setAcceleration(0.0);
@@ -4530,6 +4538,16 @@ FreeJoint* Skeleton::getCachedRootFreeJoint() const
 }
 
 //==============================================================================
+bool Skeleton::hasFreeRootWithoutArmature() const
+{
+  const auto* joint = getCachedRootFreeJoint();
+  // A FreeJoint owns six fixed-size entries. Changes to their values do
+  // not change the structural version used by getCachedRootFreeJoint().
+  return joint
+         && Eigen::Map<const Eigen::Vector6d>(joint->mArmatureData).isZero(0.0);
+}
+
+//==============================================================================
 void Skeleton::computeImpulseForwardDynamics()
 {
   // Skip immobile or 0-dof skeleton
@@ -4545,7 +4563,7 @@ void Skeleton::computeImpulseForwardDynamics()
     // because mSkelCache.mBodyNodes.size() == 1u, so the cached root joint
     // is exactly parentJoint's classification.
     const bool useSingleFreeBodyPath
-        = getCachedRootFreeJoint() != nullptr
+        = hasFreeRootWithoutArmature()
           && bodyNode->getParentBodyNode() == nullptr
           && bodyNode->getNumChildBodyNodes() == 0u
           && (parentJoint->getActuatorType() == Joint::FORCE

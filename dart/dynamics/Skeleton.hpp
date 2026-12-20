@@ -1538,6 +1538,10 @@ private:
   /// unchanged; internal friends read it directly.
   FreeJoint* getCachedRootFreeJoint() const;
 
+  /// Single-body impulse shortcuts assume the body's spatial inertia accounts
+  /// for all inertia. Check armature separately from the cached joint type.
+  bool hasFreeRootWithoutArmature() const;
+
 public:
   //--------------------------------------------------------------------------
   // Union finding

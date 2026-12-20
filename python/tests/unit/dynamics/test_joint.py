@@ -158,5 +158,81 @@ def test_BallJoint_positions_conversion():
         )
 
 
+def test_armature():
+    skel = dart.dynamics.Skeleton()
+    joint, body = skel.createRevoluteJointAndBodyNodePair()
+    body.setInertia(dart.dynamics.Inertia(1.0, [0, 0, 0], np.diag([0.1, 0.1, 0.1])))
+    joint.setAxis([0, 0, 1])
+    skel.setGravity([0, 0, 0])
+
+    assert joint.getArmature(0) == 0.0
+    joint.setArmature(0, 0.3)
+    assert joint.getArmature(0) == pytest.approx(0.3)
+    assert skel.getDof(0).getArmature() == pytest.approx(0.3)
+    skel.getDof(0).setArmature(0.4)
+    assert joint.getArmature(0) == pytest.approx(0.4)
+
+    # The armature adds to the mass matrix and slows the acceleration down.
+    assert skel.getMassMatrix()[0, 0] == pytest.approx(0.1 + 0.4)
+    joint.setForce(0, 1.0)
+    skel.computeForwardDynamics()
+    assert joint.getAcceleration(0) == pytest.approx(1.0 / (0.1 + 0.4))
+
+
+@pytest.mark.parametrize("index", [-1, 1])
+def test_armature_invalid_index(index):
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createRevoluteJointAndBodyNodePair()
+    joint.setArmature(0, 0.3)
+    with pytest.raises(IndexError):
+        joint.getArmature(index)
+    with pytest.raises(IndexError):
+        joint.setArmature(index, 0.4)
+    assert joint.getArmature(0) == pytest.approx(0.3)
+
+
+@pytest.mark.parametrize("values", [np.array([]), np.array([0.1, 0.2])])
+def test_armature_invalid_length(values):
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createRevoluteJointAndBodyNodePair()
+    joint.setArmature(0, 0.3)
+    with pytest.raises(ValueError):
+        joint.setArmatures(values)
+    assert joint.getArmature(0) == pytest.approx(0.3)
+
+
+@pytest.mark.parametrize("invalid", [-0.1, np.nan, np.inf])
+def test_armature_invalid_value(invalid):
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createBallJointAndBodyNodePair()
+    values = np.array([0.1, 0.2, 0.3])
+    joint.setArmatures(values)
+    with pytest.raises(ValueError):
+        joint.setArmature(0, invalid)
+    with pytest.raises(ValueError):
+        skel.getDof(1).setArmature(invalid)
+    with pytest.raises(ValueError):
+        joint.setArmatures(np.array([0.4, invalid, 0.5]))
+    np.testing.assert_array_equal(joint.getArmatures(), values)
+    properties = joint.getGenericJointProperties()
+    with pytest.raises(ValueError):
+        properties.mArmatures = np.array([0.4, invalid, 0.5])
+    np.testing.assert_array_equal(properties.mArmatures, values)
+
+
+def test_armature_vector():
+    skel = dart.dynamics.Skeleton()
+    joint, _ = skel.createBallJointAndBodyNodePair()
+    values = np.array([0.1, 0.2, 0.3])
+    joint.setArmatures(values)
+    np.testing.assert_array_equal(joint.getArmatures(), values)
+    joint.setArmature(1, 0.4)
+    np.testing.assert_array_equal(joint.getArmatures(), [0.1, 0.4, 0.3])
+    properties = joint.getGenericJointProperties()
+    properties.mArmatures = values
+    joint.setProperties(properties)
+    np.testing.assert_array_equal(joint.getArmatures(), values)
+
+
 if __name__ == "__main__":
     pytest.main()

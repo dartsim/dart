@@ -543,64 +543,64 @@
         "public": 4
       },
       "CompositeJoiner_EmbedProperties_EulerJoint_EulerJointUniqueProperties_GenericJoint_R3Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedProperties_PlanarJoint_PlanarJointUniqueProperties_GenericJoint_R3Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedProperties_PrismaticJoint_PrismaticJointUniqueProperties_GenericJoint_R1Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedProperties_RevoluteJoint_RevoluteJointUniqueProperties_GenericJoint_R1Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedProperties_ScrewJoint_ScrewJointUniqueProperties_GenericJoint_R1Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedProperties_TranslationalJoint2D_TranslationalJoint2DUniqueProperties_GenericJoint_R2Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedProperties_UniversalJoint_UniversalJointUniqueProperties_GenericJoint_R2Space": {
-        "camel_case": 151,
-        "get_set": 119,
-        "public": 153
+        "camel_case": 155,
+        "get_set": 123,
+        "public": 157
       },
       "CompositeJoiner_EmbedStateAndProperties_GenericJoint_R1GenericJointStateGenericJointUniqueProperties_Joint": {
-        "camel_case": 139,
-        "get_set": 111,
-        "public": 141
+        "camel_case": 141,
+        "get_set": 113,
+        "public": 143
       },
       "CompositeJoiner_EmbedStateAndProperties_GenericJoint_R2GenericJointStateGenericJointUniqueProperties_Joint": {
-        "camel_case": 139,
-        "get_set": 111,
-        "public": 141
+        "camel_case": 141,
+        "get_set": 113,
+        "public": 143
       },
       "CompositeJoiner_EmbedStateAndProperties_GenericJoint_R3GenericJointStateGenericJointUniqueProperties_Joint": {
-        "camel_case": 139,
-        "get_set": 111,
-        "public": 141
+        "camel_case": 141,
+        "get_set": 113,
+        "public": 143
       },
       "CompositeJoiner_EmbedStateAndProperties_GenericJoint_SE3GenericJointStateGenericJointUniqueProperties_Joint": {
-        "camel_case": 139,
-        "get_set": 111,
-        "public": 141
+        "camel_case": 141,
+        "get_set": 113,
+        "public": 143
       },
       "CompositeJoiner_EmbedStateAndProperties_GenericJoint_SO3GenericJointStateGenericJointUniqueProperties_Joint": {
-        "camel_case": 139,
-        "get_set": 111,
-        "public": 141
+        "camel_case": 141,
+        "get_set": 113,
+        "public": 143
       },
       "ConeShape": {
         "camel_case": 9,
@@ -628,9 +628,9 @@
         "public": 10
       },
       "DegreeOfFreedom": {
-        "camel_case": 68,
-        "get_set": 57,
-        "public": 69
+        "camel_case": 70,
+        "get_set": 59,
+        "public": 71
       },
       "Detachable": {
         "camel_case": 1,
@@ -813,79 +813,79 @@
         "public": 1
       },
       "GenericJointProperties_R1": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointProperties_R2": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointProperties_R3": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointProperties_SE3": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointProperties_SO3": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointUniqueProperties_R1": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointUniqueProperties_R2": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointUniqueProperties_R3": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointUniqueProperties_SE3": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJointUniqueProperties_SO3": {
-        "camel_case": 16,
+        "camel_case": 17,
         "get_set": 0,
-        "public": 17
+        "public": 18
       },
       "GenericJoint_R1": {
-        "camel_case": 110,
-        "get_set": 91,
-        "public": 112
+        "camel_case": 112,
+        "get_set": 93,
+        "public": 114
       },
       "GenericJoint_R2": {
-        "camel_case": 110,
-        "get_set": 91,
-        "public": 112
+        "camel_case": 112,
+        "get_set": 93,
+        "public": 114
       },
       "GenericJoint_R3": {
-        "camel_case": 110,
-        "get_set": 91,
-        "public": 112
+        "camel_case": 112,
+        "get_set": 93,
+        "public": 114
       },
       "GenericJoint_SE3": {
-        "camel_case": 110,
-        "get_set": 91,
-        "public": 112
+        "camel_case": 112,
+        "get_set": 93,
+        "public": 114
       },
       "GenericJoint_SO3": {
-        "camel_case": 110,
-        "get_set": 91,
-        "public": 112
+        "camel_case": 112,
+        "get_set": 93,
+        "public": 114
       },
       "HeightmapShapef": {
         "camel_case": 7,
@@ -958,9 +958,9 @@
         "public": 27
       },
       "Joint": {
-        "camel_case": 147,
-        "get_set": 115,
-        "public": 149
+        "camel_case": 149,
+        "get_set": 117,
+        "public": 151
       },
       "JointProperties": {
         "camel_case": 6,

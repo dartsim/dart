@@ -44,6 +44,8 @@
 #include <atomic>
 #include <string>
 
+#include <cmath>
+
 namespace dart {
 namespace dynamics {
 
@@ -835,6 +837,53 @@ bool Joint::isPositionLimitEnforced() const
 bool Joint::areLimitsEnforced() const
 {
   return mAspectProperties.mIsPositionLimitEnforced;
+}
+
+//==============================================================================
+void Joint::setArmature(std::size_t index, double armature)
+{
+  if (!mArmatureData) {
+    if (armature != 0.0)
+      DART_WARN("Joint [{}] does not support armature.", getName());
+    return;
+  }
+
+  if (index >= getNumDofs()) {
+    DART_ASSERT(false);
+    return;
+  }
+
+  if (!std::isfinite(armature) || armature < 0.0) {
+    DART_WARN(
+        "Invalid armature ({}) for joint [{}], clamping to zero.",
+        armature,
+        getName());
+    armature = 0.0;
+  }
+
+  if (mArmatureData[index] == armature)
+    return;
+
+  mArmatureData[index] = armature;
+  incrementParameterVersion();
+  if (const auto skel = getSkeleton())
+    skel->incrementDeactivationStateVersion();
+  if (mChildBodyNode)
+    mChildBodyNode->dirtyArticulatedInertia();
+}
+
+//==============================================================================
+double Joint::getArmature(std::size_t index) const
+{
+  if (!mArmatureData)
+    return 0.0;
+
+  if (index >= getNumDofs()) {
+    DART_ASSERT(false);
+    return 0.0;
+  }
+
+  return mArmatureData[index];
 }
 
 //==============================================================================

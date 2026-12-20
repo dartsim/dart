@@ -492,6 +492,12 @@ public:
   /// Get damping coefficients for all degrees of freedom.
   Eigen::VectorXd getDampingCoefficients() const;
 
+  /// Set armatures for all degrees of freedom.
+  void setArmatures(const Eigen::VectorXd& armatures);
+
+  /// Get armatures for all degrees of freedom.
+  Eigen::VectorXd getArmatures() const;
+
   // Documentation inherited
   void setCoulombFriction(std::size_t index, double friction) override;
 
