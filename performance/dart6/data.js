@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797736972093,
+  "lastUpdate": 1797787581095,
   "repoUrl": "https://github.com/dartsim/dart",
   "entries": {
     "DART 6 Performance": [
@@ -62580,6 +62580,342 @@ window.BENCHMARK_DATA = {
             "value": 33.98618973169393,
             "unit": "ms/iter",
             "extra": "iterations: 3\ncpu: 33.97400351219568 ms\nthreads: 16"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jslee02@users.noreply.github.com",
+            "name": "Jeongseok (JS) Lee",
+            "username": "jslee02"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "45e4380b423014e092f07d0558ba759e88c0fe29",
+          "message": "Avoid contact buffer allocations when more pairs touch (#4020)",
+          "timestamp": "2026-12-20T09:06:08-08:00",
+          "tree_id": "f94d934dabf2c55aa41d2fd58a4061c7799cbe9d",
+          "url": "https://github.com/dartsim/dart/commit/45e4380b423014e092f07d0558ba759e88c0fe29"
+        },
+        "date": 1797787573691,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "Stacked boxes world step - 2 grid side",
+            "value": 35.918489399998066,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 35.91024975000001 ms\nthreads: 1"
+          },
+          {
+            "name": "Stacked boxes world step - 4 grid side",
+            "value": 692.6218279999716,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 692.4878865000004 ms\nthreads: 1"
+          },
+          {
+            "name": "Stacked boxes world step - 8 grid side",
+            "value": 12265.172291,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 12264.731874000003 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 0 engine - 1 threads",
+            "value": 319.5338139999535,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 319.5288332500001 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 0 engine - 16 threads",
+            "value": 318.34994739997455,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 278.7343858 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 1 engine - 1 threads",
+            "value": 379.4599742500395,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 379.41255000000007 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 1 engine - 16 threads",
+            "value": 381.86765625005137,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 381.8139592499992 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 0 engine - 1 threads",
+            "value": 3350.0894380001682,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 3349.968827000001 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 0 engine - 16 threads",
+            "value": 3294.01617800022,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 3147.642580000003 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 1 engine - 1 threads",
+            "value": 2570.06155699969,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2569.885452000008 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 1 engine - 16 threads",
+            "value": 2573.7076240004626,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2573.493696 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 2 engine - 1 threads",
+            "value": 270.07566820002467,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 270.06554400000056 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 2 engine - 16 threads",
+            "value": 270.4256322000219,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 270.4085866 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 2 engine - 1 threads",
+            "value": 2207.981583999981,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2207.8906060000136 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 2 engine - 16 threads",
+            "value": 2204.3911959999605,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2204.331805999999 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 3 engine - 1 threads",
+            "value": 299.21246339999925,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 299.1957333999977 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 60 objects - 3 engine - 16 threads",
+            "value": 296.96656459996115,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 296.954585200001 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 3 engine - 1 threads",
+            "value": 2265.7482019999406,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2265.6408579999975 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 3 engine - 16 threads",
+            "value": 2264.8508139998285,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2264.7285300000135 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 0 engine - 4 threads",
+            "value": 3215.842287000214,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 3176.327506000007 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 1 engine - 4 threads",
+            "value": 2533.757587999844,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2533.6458640000074 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 2 engine - 4 threads",
+            "value": 2192.7506100000755,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2192.5976380000093 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container active step - 120 objects - 3 engine - 4 threads",
+            "value": 2288.626866000186,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 2288.4936870000133 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container deactivation-enabled step - 60 objects - 0 engine - 16 threads",
+            "value": 47.72684400018079,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 42.6610519999997 ms\nthreads: 1"
+          },
+          {
+            "name": "Contact container deactivation-enabled step - 60 objects - 1 engine - 16 threads",
+            "value": 56.92565800018201,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 56.905897000007144 ms\nthreads: 1"
+          },
+          {
+            "name": "Google Benchmark empty baseline",
+            "value": 4.0800000533636194e-10,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 3.86000000000223e-10 ns\nthreads: 1"
+          },
+          {
+            "name": "Recursive inverse dynamics - 10 links",
+            "value": 2.7066863962315892,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 2.706550150777577 us\nthreads: 1"
+          },
+          {
+            "name": "Recursive inverse dynamics - 20 links",
+            "value": 5.687317363780225,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 5.687005189119564 us\nthreads: 1"
+          },
+          {
+            "name": "Recursive inverse dynamics - 40 links",
+            "value": 12.32501545944544,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 12.324708619254205 us\nthreads: 1"
+          },
+          {
+            "name": "Dense mass-matrix inverse dynamics - 10 links",
+            "value": 9.896233213700116,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 9.89604221302209 us\nthreads: 1"
+          },
+          {
+            "name": "Dense mass-matrix inverse dynamics - 20 links",
+            "value": 31.724352423805374,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 31.72299226734196 us\nthreads: 1"
+          },
+          {
+            "name": "Dense mass-matrix inverse dynamics - 40 links",
+            "value": 112.46909664804481,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 112.46345722266555 us\nthreads: 1"
+          },
+          {
+            "name": "Contact inverse dynamics - 2 contacts",
+            "value": 20.415249974355994,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 20.413939099980944 us\nthreads: 1"
+          },
+          {
+            "name": "Contact inverse dynamics - 4 contacts",
+            "value": 11.265968388936129,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 11.265747207836514 us\nthreads: 1"
+          },
+          {
+            "name": "Contact inverse dynamics - 8 contacts",
+            "value": 16.41787521237131,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 16.417450724084905 us\nthreads: 1"
+          },
+          {
+            "name": "Contact inverse dynamics basis sweep - 4 friction bases",
+            "value": 11.267681261501592,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 11.267109358144547 us\nthreads: 1"
+          },
+          {
+            "name": "Contact inverse dynamics basis sweep - 8 friction bases",
+            "value": 15.814161239630538,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 15.813838558328046 us\nthreads: 1"
+          },
+          {
+            "name": "Contact inverse dynamics basis sweep - 16 friction bases",
+            "value": 28.992643477367494,
+            "unit": "us/iter",
+            "extra": "iterations: 3\ncpu: 28.992269362619215 us\nthreads: 1"
+          },
+          {
+            "name": "Skel kinematics update corpus - 1 iterations",
+            "value": 71987.43104431387,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 71966.2760818865 ns\nthreads: 1"
+          },
+          {
+            "name": "Skel kinematics update corpus - 10 iterations",
+            "value": 686670.2445652392,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 686455.581027668 ns\nthreads: 1"
+          },
+          {
+            "name": "Skel kinematics update corpus - 100 iterations",
+            "value": 6760766.504854269,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 6760704.737864085 ns\nthreads: 1"
+          },
+          {
+            "name": "Skel dynamics step corpus - 1 steps",
+            "value": 149956.73516657858,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 149948.0859862509 ns\nthreads: 1"
+          },
+          {
+            "name": "Skel dynamics step corpus - 10 steps",
+            "value": 1298939.2572769288,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 1298904.5220657294 ns\nthreads: 1"
+          },
+          {
+            "name": "Skel dynamics step corpus - 100 steps",
+            "value": 15965608.232557917,
+            "unit": "ns/iter",
+            "extra": "iterations: 3\ncpu: 15965042.23255814 ns\nthreads: 1"
+          },
+          {
+            "name": "Soft-body world step - 0 scene - 1 threads - 200 steps",
+            "value": 23.82502296607804,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 23.82325600000004 ms\nthreads: 1"
+          },
+          {
+            "name": "Soft-body world step - 0 scene - 16 threads - 200 steps",
+            "value": 24.33144772415854,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 24.31935172413803 ms\nthreads: 16"
+          },
+          {
+            "name": "Soft-body world step - 1 scene - 1 threads - 200 steps",
+            "value": 22.36259193547275,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 22.36068798387075 ms\nthreads: 1"
+          },
+          {
+            "name": "Soft-body world step - 1 scene - 16 threads - 200 steps",
+            "value": 22.588200854835534,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 22.576183580645296 ms\nthreads: 16"
+          },
+          {
+            "name": "Soft-body world step - 2 scene - 1 threads - 200 steps",
+            "value": 79.4388566666713,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 79.43522594444413 ms\nthreads: 1"
+          },
+          {
+            "name": "Soft-body world step - 2 scene - 16 threads - 200 steps",
+            "value": 79.81592288887087,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 79.81214411111144 ms\nthreads: 16"
+          },
+          {
+            "name": "Soft-body world step - 3 scene - 1 threads - 200 steps",
+            "value": 44.50384809373986,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 44.50317037499895 ms\nthreads: 1"
+          },
+          {
+            "name": "Soft-body world step - 3 scene - 16 threads - 200 steps",
+            "value": 44.849209935445025,
+            "unit": "ms/iter",
+            "extra": "iterations: 3\ncpu: 44.84058609677555 ms\nthreads: 16"
           }
         ]
       }
