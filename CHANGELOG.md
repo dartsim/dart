@@ -2,7 +2,10 @@
 
 ## DART 6
 
-### [DART 6.20.5 (Unreleased)](https://github.com/dartsim/dart/milestone/110)
+### [DART 6.20.5 (2026-12-19)](https://github.com/dartsim/dart/milestone/110?closed=1)
+
+DART 6.20.5 improves rotation accuracy when ball and free joints move
+through very small angles. Existing applications need no API changes.
 
 * Math
 
@@ -10,7 +13,7 @@
     `expMapRot`, including small steps of ball and free joints. The Jacobian
     and its time derivative now use matching small-angle series.
     [#3981](https://github.com/dartsim/dart/issues/3981),
-    [#3982](https://github.com/dartsim/dart/pull/3982)
+    [#4013](https://github.com/dartsim/dart/pull/4013)
 
 ### [DART 6.20.4 (2026-11-29)](https://github.com/dartsim/dart/milestone/109?closed=1)
 
