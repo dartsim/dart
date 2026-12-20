@@ -4,6 +4,14 @@
 
 ### [DART 6.20.6 (Unreleased)](https://github.com/dartsim/dart/milestone/112)
 
+* Collision
+
+  * The DART collision detector now reuses temporary storage when the total
+    contact count grows but each object pair still fits in the space already
+    allocated. A new peak in contacts for a single pair can still require
+    more memory.
+    [#4020](https://github.com/dartsim/dart/pull/4020)
+
 ### [DART 6.20.5 (2026-12-19)](https://github.com/dartsim/dart/milestone/110?closed=1)
 
 DART 6.20.5 improves rotation accuracy when ball and free joints move
