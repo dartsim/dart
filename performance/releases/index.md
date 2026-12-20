@@ -2,6 +2,23 @@
 
 | Tag | Base | Branch | Verdict | Row | Ir/step | ΔIr | Allocs/step | Guards | Fingerprint | Source | Measured (UTC) |
 |---|---|---|---|---|---:|---:|---:|---|---|---|---|
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s3w/dart | 93059813.0 | +0.110% | 0.0 | same, 0xbd65cadfdf | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s3w/ode | 151003270.2 | +0.068% | 15750.0 | same, 0xfd39a7f4ed | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s2r/dart | 1619.0 | +0.000% | 0.0 | same, 0x8b01e88923 | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s2r/ode | — | — | 0.0 | same, 0xad6647b622 | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s1p/dart | 11878255.44 | +0.070% | 0.0 | changed, 0x82f5aa069f | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s1p/ode | 15676948.26 | -0.075% | 335.34 | changed, 0xfd83b6de5e | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s5a/dart | 5081703.94 | +0.060% | 0.0 | same, 0xfa5f6b7a91 | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s5a/fcl | 4129943.48 | +0.073% | 594.0 | changed, 0x2583b79123 | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s5a/bullet | 5337442.07 | +0.196% | 0.25 | changed, 0x69e7f9e730 | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | s5a/ode | 4845930.98 | -0.323% | 394.09 | changed, 0x981616357c | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | pend/dart | 361637.15 | +0.000% | 0.0 | same, 0x4d0cffc02a | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | gzb/ode | 174158607.66666666 | +0.020% | 16707.666666666668 | same, 0xb72854800a | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | robot/dart | 12619390.6 | -0.110% | 16.0 | changed, 0xb364e0be2f | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | dyn | 12340782.8 | +0.148% | 0.0 | changed, {"BM_Dynamic | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | lcp | 1566397.0 | +0.000% | 0.0 | same, {"solveNativ | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | mt4-s3w/dart | — | — | 0.0 | same, 0xbd65cadfdf | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
+| [v6.20.5](v6.20.5.md) | v6.20.4 | release-6.20 | FAIL | mt4-s1p/dart | — | — | 0.0 | changed, 0x82f5aa069f | 6b55eb9f | hosted | 2026-12-20T03:34:52.372831+00:00 |
 | [v6.20.4](v6.20.4.md) | v6.20.3 | release-6.20 | WARN | s3w/dart | 92960492.0 | +2.15145e-06% | 0.0 | same, 0xbd65cadfdf | 6b55eb9f | hosted | 2026-11-30T02:25:23.679481+00:00 |
 | [v6.20.4](v6.20.4.md) | v6.20.3 | release-6.20 | WARN | s3w/ode | 150901440.2 | +1.32537e-06% | 15750.0 | same, 0xfd39a7f4ed | 6b55eb9f | hosted | 2026-11-30T02:25:23.679481+00:00 |
 | [v6.20.4](v6.20.4.md) | v6.20.3 | release-6.20 | WARN | s2r/dart | 1619.0 | +0.372% | 0.0 | same, 0x8b01e88923 | 6b55eb9f | hosted | 2026-11-30T02:25:23.679481+00:00 |
