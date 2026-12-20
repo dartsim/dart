@@ -2,7 +2,10 @@
 
 ## DART 6
 
-### [DART 6.20.6 (Unreleased)](https://github.com/dartsim/dart/milestone/112)
+### [DART 6.20.6 (2026-12-20)](https://github.com/dartsim/dart/milestone/112?closed=1)
+
+DART 6.20.6 avoids unnecessary memory allocations when more objects
+come into contact. Existing applications need no API changes.
 
 * Collision
 
