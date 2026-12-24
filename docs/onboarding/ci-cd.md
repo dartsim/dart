@@ -351,7 +351,7 @@ that GPU's name, so a silent software fallback fails. This adds NVIDIA driver
 coverage; hosted jobs stay the broad-platform and PR gate.
 
 - **Trigger** — When the trusted runner is available, select the NVIDIA option
-  in **CI Filament** on `main` in `dartsim/dart`, or run
+  in **CI Filament** on the protected `main` branch in `dartsim/dart`, or run
   `gh workflow run ci_filament.yml -R dartsim/dart --ref main -f nvidia=true`.
   The option defaults to off. Pushes, PRs, Nightly, forks, and release
   branches never run the hardware job.
