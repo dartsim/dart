@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      nvidia:
+        description: "Run NVIDIA hardware tests on the trusted runner (main only)"
+        type: boolean
+        default: false
       nightly:
         description: "Also run the nightly-only Windows leg"
         type: boolean
@@ -165,7 +169,7 @@ jobs:
     name: nvidia-Filament-hardware
     if: >-
       github.repository == 'dartsim/dart' && github.ref == 'refs/heads/main'
-      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && github.ref_protected && github.event_name == 'workflow_dispatch' && inputs.nvidia
     runs-on:
       group: dart-gpu-trusted
       labels: dart-gpu-nvidia

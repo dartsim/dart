@@ -15,13 +15,13 @@ via the run's workflow name shown here (`gh pr checks` exposes it in the
 
 | Workflow file                     | Workflow name                | Runs                            | Purpose |
 | --------------------------------- | ---------------------------- | ------------------------------- | ------- |
-| `ci_ubuntu.yml`                   | CI Linux                     | PR, push, nightly               | AI checks, build-requirement checks, lint, Release build + test, nanobind Python tests, GUI-disabled assertions build + test; nightly adds install, ASan, coverage (the Debug build), Eigen 64-byte alignment, and a unity name-clash check |
-| `ci_macos.yml`                    | CI macOS                     | PR, push, nightly               | arm64 Release build + test and nanobind Python tests; nightly adds install |
-| `ci_windows.yml`                  | CI Windows                   | PR, push, nightly               | MSVC Release C++ tests and nanobind Python tests on VS 2026; unity builds; nightly adds the build-requirement checks and the VS 2022 (v143) baseline C++ leg |
-| `ci_filament.yml`                 | CI Filament                  | PR, push, nightly, dispatch     | GUI test lane: `ubuntu-24.04-Filament-functional` and `macos-15-Filament-functional`, plus `windows-2022-Filament-functional` nightly, configure with `pixi run -e gui-ci config -- -DDART_ENABLE_GUI_SMOKE_TESTS=ON` and run the Filament C++ tests (display-free Vulkan and Xvfb native-window tests on Linux, native tests on Windows and macOS), the Python GUI and integration tests, and a relocated C++17 consumer check. The CI Linux, macOS, and Windows Release jobs build the GUI but skip the `gui-device`-labeled CTest tests and the Python rendering modules; device-free GUI tests still run. CI Linux also runs the display-free agent-capture smoke and `test-agent-debug-overlay` on Lavapipe. The `nvidia-Filament-hardware` job runs only on `main` pushes and manual dispatch; see [Hardware GPU job](#hardware-gpu-job) |
-| `ci_gz_physics.yml`               | CI gz-physics                | PR, push, nightly               | Gazebo/gz-physics downstream integration |
-| `api_doc.yml`                     | API Documentation            | PR, push, nightly               | Doxygen API docs build (validation only; not published) |
-| `ci_simd.yml`                     | CI SIMD Multi-Arch           | PR/push touching SIMD or DART collision sources, nightly | SIMD instruction-level matrix (scalar/SSE4.2/AVX/AVX2) on x86_64; NEON is covered by `ci_macos.yml` arm64 jobs |
+| `ci_ubuntu.yml`                   | CI Linux                     | PR, push, nightly, dispatch     | AI checks, build-requirement checks (except on pushes to `main`), lint, Release build + test, nanobind Python tests, GUI-disabled assertions build + test; nightly adds install, ASan, coverage (the Debug build), Eigen 64-byte alignment, and a unity name-clash check |
+| `ci_macos.yml`                    | CI macOS                     | PR, push, nightly, dispatch     | arm64 Release build + test and nanobind Python tests; nightly adds install |
+| `ci_windows.yml`                  | CI Windows                   | PR, push, nightly, dispatch     | MSVC Release C++ tests and nanobind Python tests on VS 2026; unity builds; nightly adds the build-requirement checks and the VS 2022 (v143) baseline C++ leg |
+| `ci_filament.yml`                 | CI Filament                  | PR, push, nightly, dispatch     | GUI test lane: `ubuntu-24.04-Filament-functional` and `macos-15-Filament-functional`, plus `windows-2022-Filament-functional` nightly, configure with `pixi run -e gui-ci config -- -DDART_ENABLE_GUI_SMOKE_TESTS=ON` and run the Filament C++ tests (display-free Vulkan and Xvfb native-window tests on Linux, native tests on Windows and macOS), the Python GUI and integration tests, and a relocated C++17 consumer check. The CI Linux, macOS, and Windows Release jobs build the GUI but skip the `gui-device`-labeled CTest tests and the Python rendering modules; device-free GUI tests still run. CI Linux also runs the display-free agent-capture smoke and `test-agent-debug-overlay` on Lavapipe. The `nvidia-Filament-hardware` job requires manual opt-in on `main`; see [Hardware GPU job](#hardware-gpu-job) |
+| `ci_gz_physics.yml`               | CI gz-physics                | PR, push, nightly, dispatch     | Gazebo/gz-physics downstream integration and API inventory freshness (inventory skipped on pushes to `main`) |
+| `api_doc.yml`                     | API Documentation            | PR, push, nightly, dispatch     | Doxygen API docs build (validation only; not published) |
+| `ci_simd.yml`                     | CI SIMD Multi-Arch           | PR/push touching SIMD or DART collision sources, nightly, dispatch | SIMD instruction-level matrix (scalar/SSE4.2/AVX/AVX2) on x86_64; NEON is covered by `ci_macos.yml` arm64 jobs |
 | `ci_freebsd.yml`                  | CI FreeBSD (VM)              | nightly, dispatch               | FreeBSD build + test in a VM |
 | `ci_toolchain.yml`                | CI Toolchain (Linux)         | nightly, dispatch               | Ubuntu 24.04 floor (gcc 13, clang 18) and newest (gcc 16, clang 19) build + test |
 | `ci_stock_noble.yml`              | CI Stock Ubuntu 24.04 (apt)  | nightly, dispatch, PRs changing it | Tier 1 of the [support tiers](build-system.md#support-tiers): the core and `dart-io` built and tested without pixi in an `ubuntu:24.04` container, from apt packages plus OSRF's sdformat |
@@ -37,17 +37,12 @@ via the run's workflow name shown here (`gh pr checks` exposes it in the
 
 To acknowledge an intended regression, add `Perf-Regression-Rationale: <rows>: <reason>` (or `Rebaseline-Rationale: <rows>: <reason>` for changed guards, including a signed Ir percentage when above +1%) to the PR body and run `gh run rerun <run-id> --failed`; editing the body alone does not trigger a run.
 
-Required checks on `main`: `Release` and
-`Asserts enabled (no -DNDEBUG)` (CI Linux), `arm64-Release` (CI macOS),
-`windows-Release-cpp` and `windows-Release-python` (CI Windows),
-`ubuntu-latest` (CI gz-physics),
-`API Documentation`, and the two Read the Docs builds. `CI Filament` jobs
-are not yet required. Never require a nightly-only job: it never reports on
-PRs, so it would block every merge.
-
-Once the PR Text workflow is on `main`, the maintainer should add
-`No local paths in PR text` to the `main` ruleset's required checks. The
-repository ruleset is configured by the maintainer, not in code.
+PRs into `main` require `Release` and `Asserts enabled (no -DNDEBUG)` (CI Linux),
+`arm64-Release` (CI macOS), `windows-Release-cpp` and `windows-Release-python`
+(CI Windows), `ubuntu-latest` (CI gz-physics), `API Documentation`,
+`No local paths in PR text`, and both Read the Docs builds. The maintainer
+configures required checks on GitHub. Keep CI Filament and nightly-only jobs
+optional for PRs.
 
 ## Performance Records And Guards
 
@@ -350,9 +345,11 @@ sidecar reports `graphics_backend` `vulkan` with a `graphics_device` equal to
 that GPU's name, so a silent software fallback fails. This adds NVIDIA driver
 coverage; hosted jobs stay the broad-platform and PR gate.
 
-- **Trigger**: `push` to `main` and `workflow_dispatch` on `main` in
-  `dartsim/dart`. Pull requests, forks, and release branches never reach it,
-  so it cannot be exercised from a PR branch before merge.
+- **Trigger** — When the trusted runner is available, select the NVIDIA option
+  in **CI Filament** on the protected `main` branch in `dartsim/dart`, or run
+  `gh workflow run ci_filament.yml -R dartsim/dart --ref main -f nvidia=true`.
+  The option defaults to off. Pushes, PRs, Nightly, forks, and release
+  branches never run the hardware job.
 - **Server-side restriction**: the runner group `dart-gpu-trusted` must stay
   limited to this repository and to the workflow
   `.github/workflows/ci_filament.yml@refs/heads/main`. The job's `if` is
@@ -392,6 +389,10 @@ CI for a PR push or a `main` commit should finish within 30 minutes. A job
 that would push it past that, without catching failures the per-PR jobs miss,
 runs nightly instead: the VS 2022 baseline, the Filament Windows leg, and the
 Windows build-requirement checks (CI Linux runs those on every PR).
+
+CI Linux checks build requirements and CI gz-physics checks API inventory
+freshness on PRs, Nightly, manual runs, and release branch pushes. Pushes to
+`main` skip these two repeat checks and still run the downstream Gazebo tests.
 
 The `stock-noble` and `noble-fallbacks` groups (`ci_stock_noble.yml` and
 `ci_noble_fallbacks.yml`) do not use pixi: reproduce them in Docker as the
