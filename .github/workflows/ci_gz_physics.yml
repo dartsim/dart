@@ -32,6 +32,7 @@ concurrency:
 jobs:
   api_inventory:
     name: DART API inventory freshness
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

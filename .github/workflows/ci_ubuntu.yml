@@ -85,6 +85,7 @@ jobs:
     # CI Windows runs these CMake probes nightly, where they take 15-30 minutes
     # per job.
     name: Build requirements
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
