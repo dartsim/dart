@@ -41,8 +41,8 @@ PRs into `main` require `Release` and `Asserts enabled (no -DNDEBUG)` (CI Linux)
 `arm64-Release` (CI macOS), `windows-Release-cpp` and `windows-Release-python`
 (CI Windows), `ubuntu-latest` (CI gz-physics), `API Documentation`,
 `No local paths in PR text`, and both Read the Docs builds. The maintainer
-configures required checks on GitHub. CI Filament remains optional.
-A nightly-only job never reports on PRs, so requiring it would block every merge.
+configures required checks on GitHub. Keep CI Filament and nightly-only jobs
+optional for PRs.
 
 ## Performance Records And Guards
 
