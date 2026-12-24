@@ -190,7 +190,7 @@ jobs:
           pixi-bin-path: ${{ runner.temp }}/pixi/bin/pixi
 
       - name: Install system dependencies
-        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@v2.1.0
         with:
           packages: libgl1-mesa-dev
           version: "2"
@@ -240,7 +240,7 @@ jobs:
           pixi-bin-path: ${{ runner.temp }}/pixi/bin/pixi
 
       - name: Install system dependencies
-        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@v2.1.0
         with:
           packages: libgl1-mesa-dev
           version: "2"
@@ -302,7 +302,7 @@ jobs:
           os: linux
           part: Release
 
-      - uses: awalsh128/cache-apt-pkgs-action@v2.0.4
+      - uses: awalsh128/cache-apt-pkgs-action@v2.1.0
         with:
           packages: libgl1-mesa-dev
           version: "2"
@@ -417,7 +417,7 @@ jobs:
           part: asserts
 
       - name: Install system dependencies
-        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@v2.1.0
         with:
           packages: libgl1-mesa-dev
           version: "2"
@@ -487,7 +487,7 @@ jobs:
           pixi-bin-path: ${{ runner.temp }}/pixi/bin/pixi
 
       - name: Install system dependencies
-        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
+        uses: awalsh128/cache-apt-pkgs-action@v2.1.0
         with:
           packages: libgl1-mesa-dev
           version: "2"
