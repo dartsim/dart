@@ -468,7 +468,8 @@ sed -nE 's/^ +"([^|]+)\|[a-f0-9]{64}"$/\1/p' cmake/DARTFilamentNotices.cmake |
 sha256sum cmake/filament-notices-1.77.3.tar.gz
 ```
 
-Update the archive name and SHA-256 in the module. Run
+Update the archive name and SHA-256 in the module. Update the paths in
+`NOTICE` and the notice tests. Run
 `pixi run python -m pytest tests/test_wheel_filament_license.py` to check
 the archive contents and staging behavior.
 

@@ -178,23 +178,25 @@ The umbrella leaves these to the packager:
   3.1.x through `nanobind_DIR` or `python -m nanobind --cmake_dir`.
 - The GUI installs Filament's license and notices, and configure checks every
   file against its pinned SHA-256. `cmake/DARTFilamentNotices.cmake` lists the
-  files. Configure takes them from the first of these sources:
-  1. The SDK root (`Filament_ROOT`, or the directory above the SDK's include
-     directory), when it holds Filament's `LICENSE` and a `notices/` tree. The
-     SDK that Linux builds with `DART_USE_SYSTEM_FILAMENT=OFF` does.
-  2. The Filament 1.77.3 source tree that
-     `FETCHCONTENT_SOURCE_DIR_DART_FILAMENT_SDK` names. Extract the tag
-     archive and pass its top-level directory, as for any seeded dependency.
-     The archive is about 800 MB, but configure reads only the listed files,
-     so a tree that holds just those paths also works.
+  files. With `DART_USE_SYSTEM_FILAMENT=ON`, configure looks for them in
+  this order:
+  1. The installed SDK root (`Filament_ROOT` or the parent of the SDK's
+     include directory), if it has both `LICENSE` and a `notices/` tree.
+  2. The Filament 1.77.3 source tree named by
+     `FETCHCONTENT_SOURCE_DIR_DART_FILAMENT_SDK`, if set.
   3. DART's `cmake/filament-notices-1.77.3.tar.gz`. Configure verifies the
-     archive before extracting it and checks each file against the same pins.
+     archive before extraction and checks each file against the same pins.
 
-  The conda-forge SDK and the pinned macOS and Windows SDK archives can
-  omit notices. Their builds can use the bundled files even with
-  `FETCHCONTENT_FULLY_DISCONNECTED=ON`. A supplied SDK notice tree or
-  explicit source tree must be complete and match the pins. This bundle
-  provides notices only. Offline builds still need the SDK itself.
+  If selected, an installed notice tree or explicit source tree must be
+  complete and match the pins. The conda-forge SDK omits notices, so it can
+  use the bundled copy even with `FETCHCONTENT_FULLY_DISCONNECTED=ON`.
+
+  With `DART_USE_SYSTEM_FILAMENT=OFF`, the Linux build uses the Filament
+  source tree. On macOS arm64 and Windows x64,
+  `FETCHCONTENT_SOURCE_DIR_DART_FILAMENT_SDK` instead names the extracted
+  release SDK. DART fills missing or stale third-party notices there from
+  the bundle. A mismatched SDK root license still stops configuration.
+  Offline builds still need the SDK itself or its sources.
 
 ### Fetched dependencies in the installation
 
