@@ -1,9 +1,9 @@
-"""PEP 517 backend: scikit-build-core plus the Filament license DART fetches.
+"""Add the Filament license and notices to wheels built by scikit-build-core.
 
 scikit-build-core resolves ``project.license-files`` before CMake runs, so the
-Filament SDK license that configure fetches cannot join the wheel's dist-info
-that way. CMake stages it inside the package (``dartpy/_filament_licenses``)
-and this backend moves it to ``dist-info/licenses/filament`` with matching
+Filament notices selected at configure time cannot enter dist-info that way.
+CMake stages them inside the package (``dartpy/_filament_licenses``).
+This backend moves them to ``dist-info/licenses/filament`` with matching
 ``License-File`` headers. ``scripts/wheel_notices.py`` uses
 ``add_license_files`` to add the bundled libraries' notices to repaired Linux
 wheels the same way.

@@ -496,8 +496,8 @@ holds the `dartpy` package (`__init__.py`, `py.typed`, `experimental/`, the
 `_core` extension) plus the licenses, and no test package. The version comes
 from `package.xml`. `scripts/pep517/dartpy_backend.py` is a thin PEP 517
 wrapper around scikit-build-core, which resolves license files before CMake
-runs: CMake stages the fetched Filament SDK license and notices inside the
-package, and the wrapper moves them to `dist-info/licenses/filament/` with
+runs. CMake stages the verified Filament SDK license and notices inside the
+package. The wrapper moves them to `dist-info/licenses/filament/` with
 matching `License-File` headers after the wheel is built. The wrapper exports
 only `build_wheel` and `get_requires_for_build_wheel`: it has no
 `prepare_metadata_for_build_wheel`, so frontends read METADATA from the built

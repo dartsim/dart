@@ -179,7 +179,8 @@ The umbrella leaves these to the packager:
 - The GUI installs Filament's license and notices, and configure checks every
   file against its pinned SHA-256. `cmake/DARTFilamentNotices.cmake` lists the
   files. With `DART_USE_SYSTEM_FILAMENT=ON`, configure looks for them in
-  this order:
+  the following order.
+
   1. The installed SDK root (`Filament_ROOT` or the parent of the SDK's
      include directory), if it has both `LICENSE` and a `notices/` tree.
   2. The Filament 1.77.3 source tree named by
