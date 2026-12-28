@@ -8,8 +8,7 @@ function(dart_filament_validate_root_license filename expected_sha256)
   endif()
 endfunction()
 
-# Offline, a notice that is neither staged nor in the supplied tree cannot be
-# downloaded: name the ways to provide it, in dart_check_fetchcontent's style.
+# A partial source distribution or an incomplete SDK seed can lack a notice.
 function(dart_filament_offline_notice_error notice)
   message(
     FATAL_ERROR
@@ -59,45 +58,47 @@ function(dart_filament_stage_notices prefix)
     endif()
     get_filename_component(_notice_dir "${_target}" DIRECTORY)
     file(MAKE_DIRECTORY "${_notice_dir}")
-    if(_source)
-      if(FETCHCONTENT_FULLY_DISCONNECTED AND NOT EXISTS "${_source}/${_notice}")
-        dart_filament_offline_notice_error("${_notice}")
-      endif()
-      file(SHA256 "${_source}/${_notice}" _source_sha256)
-      if(NOT _source_sha256 STREQUAL _sha256)
-        message(
-          FATAL_ERROR
-          "The pinned Filament runtime notice changed: ${_notice}"
-        )
-      endif()
-      configure_file("${_source}/${_notice}" "${_target}" COPYONLY)
-    else()
-      set(_cached_sha256 "")
+    if(NOT _source)
       if(EXISTS "${_target}")
         file(SHA256 "${_target}" _cached_sha256)
-      endif()
-      if(NOT _cached_sha256 STREQUAL _sha256)
-        if(FETCHCONTENT_FULLY_DISCONNECTED)
-          dart_filament_offline_notice_error("${_notice}")
+        if(_cached_sha256 STREQUAL _sha256)
+          continue()
         endif()
-        file(
-          DOWNLOAD
-            "https://raw.githubusercontent.com/google/filament/v1.77.3/${_notice}"
-          "${_target}"
-          EXPECTED_HASH "SHA256=${_sha256}"
-          TLS_VERIFY TRUE
-          TIMEOUT 60
-          INACTIVITY_TIMEOUT 30
-          STATUS _download_status
+      endif()
+      # A packaged SDK can omit notices. Unpack once, outside the install
+      # tree, and apply the same per-file pins as for a supplied source tree.
+      set(
+        _archive
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/filament-notices-1.77.3.tar.gz"
+      )
+      if(FETCHCONTENT_FULLY_DISCONNECTED AND NOT EXISTS "${_archive}")
+        dart_filament_offline_notice_error("${_notice}")
+      endif()
+      file(SHA256 "${_archive}" _archive_sha256)
+      if(
+        NOT
+          _archive_sha256
+            STREQUAL
+            "c6f1491b07dad0b3746a4bad8d80890f751b8ff32ee9292fa6b7b10ccf0182c7"
+      )
+        message(
+          FATAL_ERROR
+          "The pinned Filament notice archive changed: ${_archive}"
         )
-        list(GET _download_status 0 _download_result)
-        if(NOT _download_result EQUAL 0)
-          message(
-            FATAL_ERROR
-            "Cannot fetch the pinned Filament runtime notice: ${_notice}; ${_download_status}"
-          )
-        endif()
       endif()
+      set(_source "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/filament-notices")
+      file(ARCHIVE_EXTRACT INPUT "${_archive}" DESTINATION "${_source}")
     endif()
+    if(FETCHCONTENT_FULLY_DISCONNECTED AND NOT EXISTS "${_source}/${_notice}")
+      dart_filament_offline_notice_error("${_notice}")
+    endif()
+    file(SHA256 "${_source}/${_notice}" _source_sha256)
+    if(NOT _source_sha256 STREQUAL _sha256)
+      message(
+        FATAL_ERROR
+        "The pinned Filament runtime notice changed: ${_notice}"
+      )
+    endif()
+    configure_file("${_source}/${_notice}" "${_target}" COPYONLY)
   endforeach()
 endfunction()

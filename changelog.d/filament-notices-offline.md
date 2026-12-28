@@ -1,8 +1,7 @@
 Section: Build
 
-  * A GUI configure with `FETCHCONTENT_FULLY_DISCONNECTED=ON` no longer
-    downloads Filament's license notices. If the installed Filament SDK has no
-    `notices/` tree, as in conda-forge's package, seed the Filament 1.77.3
-    source tree as `FETCHCONTENT_SOURCE_DIR_DART_FILAMENT_SDK`; otherwise
-    configure stops and names the missing file.
+  * GUI builds no longer download Filament's license notices. DART includes
+    the pinned notices for SDKs that omit them, including conda-forge's
+    package. Offline builds no longer need a separate Filament source tree
+    for notices.
     [#3965](https://github.com/dartsim/dart/pull/3965)

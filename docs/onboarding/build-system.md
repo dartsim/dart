@@ -72,7 +72,7 @@ FetchContent names are `googletest`, `benchmark`, `tracy`, `nanobind`,
 `DART_USE_SYSTEM_FILAMENT=ON`, an installed SDK without Filament's `notices/`
 tree takes its license notices from the Filament source tree that
 `FETCHCONTENT_SOURCE_DIR_DART_FILAMENT_SDK` names. Without that tree,
-configure downloads them and an offline configure stops
+configure uses DART's bundled copy of the pinned notices
 ([Offline builds](building.md#offline-builds)). The umbrella does not select
 system nanobind, ImGui, or Filament; set those switches separately when
 needed. Pixi configure tasks use the umbrella, except
@@ -452,6 +452,25 @@ docking layout. For offline configures, extract that archive and pass the
 folder that contains `imgui.h` with `FETCHCONTENT_SOURCE_DIR_DART_IMGUI`.
 `DART_USE_SYSTEM_IMGUI=ON` uses an installed ImGui instead; a vanilla system
 ImGui builds `dart-gui` without docking.
+
+When updating Filament, refresh the paths and file hashes in
+`cmake/DARTFilamentNotices.cmake` from the pinned upstream tag. Rebuild the
+notice archive from that tag's source directory with GNU tar and gzip.
+From DART's root, set `FILAMENT_SOURCE` to the extracted source directory and
+use the matching version in the archive name.
+
+```bash
+set -o pipefail
+sed -nE 's/^ +"([^|]+)\|[a-f0-9]{64}"$/\1/p' cmake/DARTFilamentNotices.cmake |
+  tar --format=ustar --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 \
+    -C "$FILAMENT_SOURCE" -cf - -T - |
+  gzip -n -9 > cmake/filament-notices-1.77.3.tar.gz
+sha256sum cmake/filament-notices-1.77.3.tar.gz
+```
+
+Update the archive name and SHA-256 in the module. Run
+`pixi run python -m pytest tests/test_wheel_filament_license.py` to check
+the archive contents and staging behavior.
 
 Use `find_package(DART CONFIG REQUIRED COMPONENTS gui)`, link `dart-gui`, and
 include `dart/gui/gui.hpp`. ImGui compatibility headers keep their

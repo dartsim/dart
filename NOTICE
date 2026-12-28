@@ -12,7 +12,9 @@ by several entries appear once at the end of this file.
 The scan cannot detect models, meshes and other assets without copyright
 declarations; their provenance is tracked separately.
 
-Filament's SDK and runtime notices are distributed separately under
+cmake/filament-notices-1.77.3.tar.gz contains unmodified files from
+https://github.com/google/filament/tree/v1.77.3. DART distributes Filament's
+SDK and runtime notices separately under
 share/licenses/dart/filament in CMake installs and {dist-info}/licenses/filament
 in wheels. Linux wheels ship a notice for each library that they bundle or
 compile in, and for the third-party code inside assimp and ODE, from the wheel

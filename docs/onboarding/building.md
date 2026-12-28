@@ -187,15 +187,14 @@ The umbrella leaves these to the packager:
      archive and pass its top-level directory, as for any seeded dependency.
      The archive is about 800 MB, but configure reads only the listed files,
      so a tree that holds just those paths also works.
-  3. `raw.githubusercontent.com` at `v1.77.3`, one file at a time.
+  3. DART's `cmake/filament-notices-1.77.3.tar.gz`. Configure verifies the
+     archive before extracting it and checks each file against the same pins.
 
-  conda-forge's `filament` package has no `notices/` tree, so its builds use
-  source 2 or 3. With `FETCHCONTENT_FULLY_DISCONNECTED=ON`, configure never
-  downloads. If no source has a file, it stops, names the file, and offers
-  source 2 or `DART_BUILD_GUI=OFF`. On macOS arm64 and Windows x64 with
-  `DART_USE_SYSTEM_FILAMENT=OFF`, `FETCHCONTENT_SOURCE_DIR_DART_FILAMENT_SDK`
-  names the release archive instead, so an offline configure needs the files
-  already under the SDK root's `notices/` directory.
+  The conda-forge SDK and the pinned macOS and Windows SDK archives can
+  omit notices. Their builds can use the bundled files even with
+  `FETCHCONTENT_FULLY_DISCONNECTED=ON`. A supplied SDK notice tree or
+  explicit source tree must be complete and match the pins. This bundle
+  provides notices only. Offline builds still need the SDK itself.
 
 ### Fetched dependencies in the installation
 
@@ -343,9 +342,8 @@ recipe's current state before applying them. For every package:
   `fmt`, `spdlog`, `libboost-devel`, `openscenegraph` and `pybind11` host
   dependencies.
 - The GUI needs `filament` 1.77.3 (Pixi pins its Linux `x11` build), `glfw`
-  3.4, `libpng` and `libjpeg-turbo`. Its configure downloads Filament's
-  notices unless the recipe seeds the Filament 1.77.3 source tree (see
-  [Offline builds](#offline-builds)).
+  3.4, `libpng` and `libjpeg-turbo`. DART includes the pinned Filament
+  notices (see [Offline builds](#offline-builds)).
 - `DART_USE_SYSTEM_IMGUI=ON` needs `imgui` 1.92.8 or newer. Without the
   docking branch, the demo app host and `dartpy.viewer` drop out; the bundled
   ImGui instead needs its archive, for example as a second source passed

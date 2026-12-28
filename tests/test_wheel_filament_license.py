@@ -1,6 +1,6 @@
 """Fetched Filament licenses must stay intact for the native wheel.
 
-An offline configure must stage them from disk and never download them.
+Configure must stage them from disk without any network requests.
 tests/test_dartpy_backend.py covers their placement in the wheel.
 """
 
@@ -8,6 +8,7 @@ import hashlib
 import re
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -62,6 +63,7 @@ def test_filament_notice_staging_rejects_unrelated_root_license(
 ROOT = Path(__file__).resolve().parents[1]
 NOTICES = ROOT / "cmake/DARTFilamentNotices.cmake"
 PINNED = re.findall(r'"([^"|]+)\|([a-f0-9]{64})"', NOTICES.read_text())
+BUNDLE = NOTICES.with_name("filament-notices-1.77.3.tar.gz")
 PROVIDER = ROOT / "cmake/DARTFilamentProvider.cmake"
 # Fails any script that reaches file(DOWNLOAD), so no test needs a network.
 DOWNLOAD_TRIPWIRE = """
@@ -77,8 +79,7 @@ endmacro()
 def pin_fixture_notices(tmp_path):
     """Write a fixture source tree and a copy of the notices module pinning it.
 
-    The real pins hash upstream files that this repository does not carry. The
-    copy pins the fixture files instead, so the staging logic is what runs.
+    Leave out the bundle to exercise standalone SDK and cache behavior.
     """
     tree = tmp_path / "source"
     module = NOTICES.read_text()
@@ -99,6 +100,7 @@ def run_cmake(tmp_path, script, *, offline):
     disconnected = "ON" if offline else "OFF"
     result = subprocess.run(
         ["cmake", f"-DFETCHCONTENT_FULLY_DISCONNECTED={disconnected}", "-P", str(path)],
+        cwd=tmp_path,
         capture_output=True,
         text=True,
     )
@@ -188,15 +190,56 @@ def test_offline_missing_notice_stops_and_names_the_options(tmp_path, case):
     assert_offline_notice_error(output, missing)
 
 
-def test_online_missing_notice_is_still_downloaded_from_the_pinned_url(tmp_path):
-    result, output = stage(
-        tmp_path, NOTICES.parent, tmp_path / "staging", offline=False
+def test_filament_bundle_contains_only_the_pinned_upstream_files():
+    with tarfile.open(BUNDLE) as archive:
+        assert sorted(archive.getnames()) == sorted(name for name, _ in PINNED)
+        for name, expected in PINNED:
+            assert archive.getmember(name).isfile()
+            assert (
+                hashlib.sha256(archive.extractfile(name).read()).hexdigest() == expected
+            )
+
+
+@pytest.mark.parametrize("offline", [True, False])
+def test_system_sdk_without_notices_or_seed_never_downloads(tmp_path, offline):
+    sdk = tmp_path / "sdk"
+    sdk.mkdir()
+    staging = tmp_path / "build/filament_licenses"
+    for attempt in range(2):
+        if attempt:
+            staged(staging, "third_party/smol-v/LICENSE").write_text("Stale")
+        result, output = stage_system_sdk(
+            tmp_path, NOTICES.parent, sdk, offline=offline
+        )
+        assert result.returncode == 0, output
+        for name, expected in PINNED:
+            assert (
+                hashlib.sha256(staged(staging, name).read_bytes()).hexdigest()
+                == expected
+            )
+
+
+def test_filament_bundle_is_verified_before_extraction(tmp_path):
+    shutil.copy(NOTICES, tmp_path)
+    (tmp_path / BUNDLE.name).write_bytes(b"Corrupt archive")
+    result, output = stage(tmp_path, tmp_path, tmp_path / "staging")
+    assert result.returncode != 0
+    assert "The pinned Filament notice archive changed" in output
+
+
+def test_bundled_notices_still_require_each_pinned_hash(tmp_path):
+    shutil.copy(BUNDLE, tmp_path)
+    (tmp_path / NOTICES.name).write_text(
+        NOTICES.read_text().replace(
+            dict(PINNED)["third_party/smol-v/LICENSE"], "0" * 64
+        )
     )
+    result, output = stage(tmp_path, tmp_path, tmp_path / "staging")
     assert result.returncode != 0
     assert (
-        "Tripwire: file(DOWNLOAD "
-        "https://raw.githubusercontent.com/google/filament/v1.77.3/LICENSE)"
-    ) in output
+        "The pinned Filament runtime notice changed: third_party/smol-v/LICENSE"
+        in output
+    )
 
 
 @pytest.mark.parametrize("offline", [True, False])
@@ -224,7 +267,7 @@ def test_system_sdk_without_notices_stages_the_seeded_source_tree(tmp_path, offl
     assert_staged_from(tmp_path / "build/filament_licenses", tree)
 
 
-def test_system_sdk_without_notices_stops_offline_when_unseeded(tmp_path):
+def test_system_sdk_without_notices_stops_offline_when_bundle_missing(tmp_path):
     _, modules = pin_fixture_notices(tmp_path)
     sdk = tmp_path / "sdk"
     sdk.mkdir()
