@@ -442,6 +442,14 @@ SPDX-License-Identifier: Apache-2.0
 License: Apache-2.0 (full text below).
 
 ------------------------------------------------------------------------
+Project: Filament runtime notices
+Files: cmake/filament-notices-1.77.3.tar.gz
+Source: https://github.com/google/filament/tree/v1.77.3
+This archive contains unmodified upstream files listed in
+cmake/DARTFilamentNotices.cmake. Each file retains its copyright and
+license terms. See LICENSE and the individual notices in the archive.
+
+------------------------------------------------------------------------
 Project: Gazebo benchmark world
 Files: tests/benchmark/worlds/3k_shapes.sdf.gz
 Files: tests/benchmark/worlds/NOTICE

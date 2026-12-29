@@ -3,7 +3,7 @@
 
 [build-system]
 # scikit-build-core drives the CMake build; scripts/pep517/dartpy_backend.py
-# wraps it only to move the Filament license that configure fetches into the
+# moves the Filament license and notices staged by CMake into the
 # wheel's dist-info. Isolated source builds (`pip install .`) install this
 # requirement, and scikit-build-core adds CMake and Ninja wheels when the
 # host lacks the versions pinned below; the Pixi wheel tasks use the Pixi
