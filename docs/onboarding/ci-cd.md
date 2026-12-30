@@ -28,7 +28,8 @@ via the run's workflow name shown here (`gh pr checks` exposes it in the
 | `ci_noble_fallbacks.yml`          | CI Ubuntu 24.04 with fallbacks | nightly, dispatch, PRs changing it | Tier 2 of the [support tiers](build-system.md#support-tiers): the GUI and dartpy built and tested without pixi in an `ubuntu:24.04` container, from apt packages plus DART's fallbacks (a fetched GLFW, nanobind and ImGui, and a Filament SDK built with Clang 20) |
 | `codeql.yml`                      | CodeQL                       | nightly, dispatch               | Static security analysis |
 | `publish_dartpy.yml`              | Publish dartpy               | nightly, version tags, dispatch | Build, repair, verify, and test wheels; publish from version tags |
-| `nightly.yml`                     | Nightly                      | daily, on demand                | Everything above, on `main`; files `nightly-failure` issues |
+| `nightly.yml`                     | Nightly                      | daily, on demand                | Runs the full matrix on `main` |
+| `nightly_report.yml`              | Nightly report               | scheduled Nightly completion   | Retries unassigned macOS jobs once or reports the scheduled results |
 | `performance_dashboard_dart6.yml` | DART 6 Performance Dashboard | push, dispatch                  | Advisory `release-6.*` wall-time dashboard on `ubuntu-24.04`, profiler and alerts off |
 | `perf.yml`                        | Performance regression       | PR/push to main touching perf paths, nightly, dispatch | Advisory `Perf A/B` counts and guards; merge records and Ir/allocation chart; nightly absolute values and generated S1–S7 guards; release records per tag |
 | `update_lockfiles.yml`            | Update Lock Files            | weekly                          | Pixi lockfile refresh PRs against `main`; an update removes their `maintainer-approved` label |
@@ -368,13 +369,20 @@ coverage; hosted jobs stay the broad-platform and PR gate.
 
 ## Nightly
 
-`nightly.yml` runs every workflow in the index except the
-wall-time performance dashboard, lockfile refresh, maintainer approval, and PR
-text against `main` each night at 08:17 UTC, including the nightly-only jobs.
-It is scheduled directly on `main`, the default branch, with no dispatcher. Run
-it on demand with `gh workflow run nightly.yml --ref main`.
+`nightly.yml` schedules the full CI matrix on `main` each night at 08:17 UTC,
+including the nightly-only jobs. Run it on demand with
+`gh workflow run nightly.yml --ref main`.
 
-Its `report` job (`scripts/nightly_ci_report.py`) groups jobs by their
+After the first scheduled attempt finishes, `nightly_report.yml` checks for
+macOS ARM64 runner shortages. It requests one rerun on the original commit
+only if every unsuccessful job is a cancelled macOS Release, Filament or
+wheel job with no runner and no steps. GitHub must confirm both a capacity
+shortage and a failure to assign a runner. A failed test, missing evidence
+or rejected retry goes straight to issue reporting.
+
+Nightly's own `report` job handles reruns and manual dispatches. If the retry
+also fails, it reports the failure without requesting another attempt.
+Both workflows use `scripts/nightly_ci_report.py`. It groups jobs by their
 `nightly.yml` caller (`linux`, `macos`, `freebsd`, `perf`, ...) and keeps at most one
 open `nightly-failure` issue per failing group tracking `main`. It opens the
 issue with log excerpts, fixing steps, and a prompt for an AI agent; comments
