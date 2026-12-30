@@ -1,7 +1,12 @@
 """Tests for scripts/nightly_ci_report.py (the Nightly workflow's issue reporter)."""
 
 import importlib.util
+import json
+import subprocess
+import sys
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -81,3 +86,228 @@ def test_excerpt_keeps_the_lines_before_the_first_error():
     assert (
         report.excerpt("2026-10-05T08:00:00.0Z \x1b[36;1mcolored\x1b[0m") == "colored"
     )
+
+
+def scheduled_run(**changes):
+    return {
+        "id": 42,
+        "path": ".github/workflows/nightly.yml",
+        "event": "schedule",
+        "head_branch": "main",
+        "head_sha": "abc",
+        "head_repository": {"full_name": "o/r"},
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        **changes,
+    }
+
+
+def unassigned(name="macos / arm64-Release", **changes):
+    return {
+        "id": 101,
+        "name": name,
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_attempt": 1,
+        "run_id": 42,
+        "head_sha": "abc",
+        "runner_id": 0,
+        "runner_name": "",
+        "steps": [],
+        **changes,
+    }
+
+
+NO_RUNNER = {
+    "annotation_level": "failure",
+    "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+}
+CAPACITY = {
+    "annotation_level": "notice",
+    "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+}
+
+
+def test_retry_only_unassigned_macos_jobs_together(monkeypatch):
+    calls = []
+
+    def api(*args):
+        calls.append(args)
+        if args[-1].endswith("/annotations"):
+            return json.dumps([NO_RUNNER, CAPACITY])
+        if args[-1].endswith("/rerun-failed-jobs"):
+            return ""
+        return json.dumps(scheduled_run())
+
+    monkeypatch.setattr(report, "gh", api)
+    jobs = [
+        unassigned(),
+        unassigned("dartpy-wheels / macos-cp312-abi3-macosx_arm64", id=102),
+        unassigned("filament / macos-15-Filament-functional", id=103),
+        job("windows / Release", "success"),
+        job("dartpy-wheels / publish", "skipped"),
+    ]
+    assert report.retry_capacity_failure("o/r", scheduled_run(), jobs)
+    assert calls[-1] == (
+        "api",
+        "-X",
+        "POST",
+        "repos/o/r/actions/runs/42/rerun-failed-jobs",
+    )
+    assert sum("POST" in call for call in calls) == 1
+    assert sum(call[-1].endswith("/annotations") for call in calls) == 3
+
+
+def test_never_retry_mixed_or_executed_failures(monkeypatch):
+    def no_write(*args):
+        assert "POST" not in args
+        return json.dumps([NO_RUNNER, CAPACITY])
+
+    monkeypatch.setattr(report, "gh", no_write)
+    for other in [
+        job("linux / Release", "failure"),
+        job("windows / Debug", "timed_out"),
+        job("linux / Release", "stale"),
+        job("linux / Release", None),
+        unassigned("macos / unknown"),
+        unassigned(runner_id=77),
+        unassigned(runner_name="host"),
+        unassigned(steps=[{"name": "Checkout"}]),
+        unassigned(steps=None),
+        unassigned(conclusion="failure"),
+        unassigned(run_attempt=2),
+        unassigned(head_sha="other"),
+    ]:
+        assert not report.retry_capacity_failure(
+            "o/r", scheduled_run(), [unassigned(), other]
+        )
+    assert not report.retry_capacity_failure(
+        "o/r", scheduled_run(), [job("macos / arm64-Release", "success")]
+    )
+
+
+def test_retry_requires_both_annotations_and_current_attempt(monkeypatch):
+    def api(*args):
+        assert "POST" not in args
+        if args[-1].endswith("/annotations"):
+            return json.dumps(notes)
+        return json.dumps(latest)
+
+    monkeypatch.setattr(report, "gh", api)
+    latest = scheduled_run()
+    for notes in [
+        [],
+        [CAPACITY],
+        [NO_RUNNER],
+        [dict(NO_RUNNER, annotation_level="notice"), CAPACITY],
+    ]:
+        assert not report.retry_capacity_failure("o/r", scheduled_run(), [unassigned()])
+    notes = [NO_RUNNER, CAPACITY]
+    latest = scheduled_run(run_attempt=2)
+    # A concurrent manual rerun takes over reporting without another POST.
+    assert report.retry_capacity_failure("o/r", scheduled_run(), [unassigned()])
+
+
+def test_scheduled_reporting_and_retry_fallback(monkeypatch):
+    writes = []
+    run = scheduled_run()
+    jobs = [unassigned(html_url="job")]
+    failure = None
+
+    def gh(*args, stdin=None):
+        if args[0] == "api":
+            path = args[-1]
+            if path.endswith("/runs/42"):
+                return json.dumps(run)
+            if "--paginate" in args:
+                return "\n".join(map(json.dumps, jobs))
+            if path.endswith("/annotations"):
+                if failure == "read":
+                    raise subprocess.CalledProcessError(1, args)
+                return json.dumps([NO_RUNNER, CAPACITY])
+            if path.endswith("/rerun-failed-jobs"):
+                writes.append("retry")
+                if failure == "write":
+                    raise subprocess.CalledProcessError(1, args)
+                return ""
+            assert path.endswith("/logs")
+            return ""
+        if args[:2] == ("issue", "list"):
+            return json.dumps([issue(7, "macos", "main")])
+        assert args[:3] == ("issue", "comment", "7")
+        writes.append("report")
+        return ""
+
+    monkeypatch.setattr(report, "gh", gh)
+    cli = ["report", "--repo", "o/r", "--run-id", "42", "--branch", "main"]
+    first = cli + ["--first-scheduled-attempt"]
+    run.update(html_url="run", run_started_at="2026-12-30")
+    for failure, command, expected in [
+        (None, first, ["retry"]),
+        ("read", first, ["report"]),
+        ("write", first, ["retry", "report"]),
+        (None, first + ["--dry-run"], []),
+        (None, cli, ["report"]),  # regular reporter never retries
+    ]:
+        writes.clear()
+        monkeypatch.setattr(sys, "argv", command)
+        report.main()
+        assert writes == expected
+
+    # A job hitting its time limit can mark the entire run cancelled even
+    # though Nightly's !cancelled() reporter ran. Preserve that failure.
+    run.update(conclusion="cancelled")
+    jobs[:] = [unassigned(html_url="job", runner_id=7, runner_name="host")]
+    for gate, expected in [("success", ["report"]), ("cancelled", []), ("skipped", [])]:
+        jobs[1:] = [job("report", gate)]
+        writes.clear()
+        monkeypatch.setattr(sys, "argv", first)
+        report.main()
+        assert writes == expected
+
+    for override in [
+        {"event": "workflow_dispatch"},
+        {"head_branch": "topic"},
+        {"head_repository": {"full_name": "fork/r"}},
+        {"path": ".github/workflows/other.yml"},
+        {"status": "queued"},
+        {"run_attempt": 2},
+    ]:
+        run = scheduled_run(**override)
+        writes.clear()
+        monkeypatch.setattr(sys, "argv", first)
+        report.main()
+        assert writes == []
+
+
+def test_only_first_scheduled_attempt_can_request_a_retry():
+    workflows = ROOT / ".github" / "workflows"
+    nightly = yaml.load((workflows / "nightly.yml").read_text(), Loader=yaml.BaseLoader)
+    followup = yaml.load(
+        (workflows / "nightly_report.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    assert followup["on"] == {
+        "workflow_run": {
+            "workflows": [nightly["name"]],
+            "types": ["completed"],
+            "branches": ["main"],
+        }
+    }
+    reporter = followup["jobs"]["report"]
+    assert "workflow_run.event == 'schedule'" in reporter["if"]
+    assert "workflow_run.run_attempt == 1" in reporter["if"]
+    assert reporter["permissions"]["actions"] == "write"
+    assert "--first-scheduled-attempt" in reporter["steps"][-1]["run"]
+
+    # Every eligible job must cause the dependent reporter to run on a retry.
+    dependent = nightly["jobs"]["report"]
+    assert {job.split(" / ")[0] for job in report.MACOS_JOBS} <= set(dependent["needs"])
+    assert "!cancelled()" in dependent["if"]
+    assert (
+        "github.event_name == 'schedule' && github.run_attempt == 1"
+        in dependent["env"]["DEFER_REPORT"]
+    )
+    assert dependent["steps"][-1]["if"] == "env.DEFER_REPORT == 'false'"
+    assert dependent["permissions"]["actions"] == "read"
+    assert "--first-scheduled-attempt" not in dependent["steps"][-1]["run"]

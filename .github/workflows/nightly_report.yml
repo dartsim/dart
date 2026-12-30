@@ -1,0 +1,44 @@
+# GitHub accepts a failed-jobs rerun only after the original run completes.
+name: Nightly report
+
+on:
+  workflow_run:
+    workflows: [Nightly]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: nightly-report-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: >-
+      github.event.workflow_run.event == 'schedule'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+      issues: write
+    steps:
+      # Only the default branch's reporter runs with write access. Never
+      # check out the triggering run's ref or download its artifacts.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/nightly_ci_report.py
+          sparse-checkout-cone-mode: false
+
+      - name: Retry unassigned macOS jobs once or report the scheduled results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHTLY_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python3 scripts/nightly_ci_report.py --repo "$GITHUB_REPOSITORY" \
+            --run-id "$NIGHTLY_RUN_ID" --branch main --first-scheduled-attempt

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Open, update, or close the nightly-failure issues for a Nightly CI run.
 
-Run by the `report` job of .github/workflows/nightly.yml once every other job
-has finished. Jobs are grouped by their nightly.yml caller job (`linux`,
+Run after the scheduled Nightly completes, or by its own report job for
+dispatches and reruns. Jobs are grouped by their nightly.yml caller job (`linux`,
 `macos`, `freebsd`, ...; the part of the job name before " / "), and each group
 gets at most one open issue (label `nightly-failure`) per branch: a failing
 night opens it or comments on it, and a night where the group succeeds closes
@@ -19,6 +19,11 @@ import subprocess
 
 LABEL = "nightly-failure"
 FAILED = {"failure", "timed_out", "cancelled", "startup_failure", "stale"}
+MACOS_JOBS = {
+    "macos / arm64-Release",
+    "filament / macos-15-Filament-functional",
+    "dartpy-wheels / macos-cp312-abi3-macosx_arm64",
+}
 EXCERPT_LINES = 40
 EXCERPT_CHARS = 4000
 EXCERPT_BUDGET = 40000  # GitHub caps issue bodies and comments at 65536 chars.
@@ -30,6 +35,60 @@ def gh(*args: str, stdin: str | None = None) -> str:
     return subprocess.run(
         ["gh", *args], input=stdin, capture_output=True, text=True, check=True
     ).stdout
+
+
+def runner_shortage(repo: str, job_id: int) -> bool:
+    # A capacity notice alone also appears on jobs that eventually start.
+    notes = json.loads(gh("api", f"repos/{repo}/check-runs/{job_id}/annotations"))
+    return any(
+        note["annotation_level"] == "failure"
+        and "was not acquired by Runner of type hosted" in note["message"]
+        for note in notes
+    ) and any(
+        "capacity constraints" in note["message"] and "macOS arm64" in note["message"]
+        for note in notes
+    )
+
+
+def retry_capacity_failure(repo: str, run: dict, jobs: list[dict]) -> bool:
+    """Defer reporting only when a rerun will handle it."""
+    if run["conclusion"] != "failure" or run["run_attempt"] != 1:
+        return False
+    failed = [j for j in jobs if j["conclusion"] not in {"success", "skipped"}]
+    if not failed or not all(
+        j["name"] in MACOS_JOBS
+        and j["conclusion"] == "cancelled"
+        and j.get("status") == "completed"
+        and j.get("run_id") == run["id"]
+        and j.get("run_attempt") == 1
+        and j.get("head_sha") == run["head_sha"]
+        and j.get("runner_id") == 0
+        and j.get("runner_name") == ""
+        and j.get("steps") == []
+        for j in failed
+    ):
+        return False
+
+    path = f"repos/{repo}/actions/runs/{run['id']}"
+    try:
+        if not all(runner_shortage(repo, job["id"]) for job in failed):
+            return False
+        # A maintainer may have started a rerun while we checked annotations.
+        latest = json.loads(gh("api", path))
+        if latest["run_attempt"] != 1 or latest["status"] != "completed":
+            print("A newer attempt owns the report.")
+            return True
+        gh("api", "-X", "POST", f"{path}/rerun-failed-jobs")
+    except (subprocess.CalledProcessError, ValueError, KeyError, TypeError):
+        print(
+            "::warning::Could not confirm or retry runner shortage. Reporting failures."
+        )
+        return False
+    print(
+        "Requested one retry for unassigned macOS jobs:",
+        ", ".join(j["name"] for j in failed),
+    )
+    return True
 
 
 def job_log(repo: str, job_id: int) -> str:
@@ -143,13 +202,26 @@ first night on which `{group}` succeeds closes this issue.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--repo", required=True)
-    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--run-id", type=int, required=True)
     parser.add_argument("--branch", required=True, help="branch the issues track")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--first-scheduled-attempt", action="store_true")
     args = parser.parse_args()
     repo = args.repo
 
     run = json.loads(gh("api", f"repos/{repo}/actions/runs/{args.run_id}"))
+    if args.first_scheduled_attempt and (
+        run["event"] != "schedule"
+        or run["path"] != ".github/workflows/nightly.yml"
+        or (run.get("head_repository") or {}).get("full_name") != repo
+        or run["head_branch"] != "main"
+        or args.branch != "main"
+        or run["run_attempt"] != 1
+        or run["status"] != "completed"
+    ):
+        print("Ignoring an ineligible or superseded Nightly run.")
+        return
+
     jobs = [
         json.loads(line)
         for line in gh(
@@ -160,6 +232,19 @@ def main() -> None:
             ".jobs[] | @json",
         ).splitlines()
     ]
+    if args.first_scheduled_attempt:
+        # A job timeout can give the run a cancelled conclusion. Nightly's
+        # !cancelled() gate distinguishes that from cancelling the workflow.
+        if run["conclusion"] == "cancelled" and not any(
+            j["name"] == "report" and j["conclusion"] == "success" for j in jobs
+        ):
+            print("Nightly was cancelled before its report job completed.")
+            return
+        if not args.dry_run and retry_capacity_failure(repo, run, jobs):
+            # The dependent report job runs on the retry, even if GitHub
+            # suppresses workflow_run events from token-initiated reruns.
+            return
+
     issues = json.loads(
         gh(
             "issue",

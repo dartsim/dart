@@ -75,6 +75,9 @@ jobs:
       - name: Test AI infrastructure
         run: pixi run test-ai-infra
 
+      - name: Test Nightly recovery and issue reporting
+        run: pixi run python -I scripts/run_pytest.py tests/test_nightly_ci_report.py -q
+
       - name: Test wheel tooling
         run: pixi run test-wheel-tooling
 
