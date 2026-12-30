@@ -378,7 +378,9 @@ macOS ARM64 runner shortages. It requests one rerun on the original commit
 only if every unsuccessful job is a cancelled macOS Release, Filament or
 wheel job with no runner and no steps. GitHub must confirm both a capacity
 shortage and a failure to assign a runner. A failed test, missing evidence
-or rejected retry goes straight to issue reporting.
+or rejected retry goes straight to issue reporting. A job timeout can mark
+the run cancelled. The follow-up still reports it if Nightly's `report` job
+passed its `!cancelled()` check and finished successfully.
 
 Nightly's own `report` job handles reruns and manual dispatches. If the retry
 also fails, it reports the failure without requesting another attempt.

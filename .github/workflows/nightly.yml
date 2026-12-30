@@ -205,22 +205,29 @@ jobs:
       - codeql
       - dartpy-wheels
       - perf
-    # A first scheduled attempt must finish before GitHub can retry failed
-    # jobs. nightly_report.yml handles that attempt. Keep the dependent
-    # reporter here for reruns and for manual dispatches (including dry runs).
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.run_attempt > 1) }}
+    # Keep this gate even on the first scheduled attempt. A single job
+    # timeout can mark the whole run cancelled while this job still succeeds.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: read
       issues: write
+    env:
+      DEFER_REPORT: ${{ github.event_name == 'schedule' && github.run_attempt == 1 }}
     steps:
+      - name: Defer the first scheduled report until GitHub can rerun failed jobs
+        if: env.DEFER_REPORT == 'true'
+        run: echo 'nightly_report.yml will handle this attempt after completion.'
+
       - uses: actions/checkout@v7
+        if: env.DEFER_REPORT == 'false'
         with:
           sparse-checkout: scripts/nightly_ci_report.py
           sparse-checkout-cone-mode: false
 
       - name: Open, update, or close nightly-failure issues
+        if: env.DEFER_REPORT == 'false'
         run: |
           # Only real nightly runs touch issues; other refs dry-run.
           dry_run=--dry-run

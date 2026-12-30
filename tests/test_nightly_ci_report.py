@@ -212,6 +212,7 @@ def test_retry_requires_both_annotations_and_current_attempt(monkeypatch):
 def test_scheduled_reporting_and_retry_fallback(monkeypatch):
     writes = []
     run = scheduled_run()
+    jobs = [unassigned(html_url="job")]
     failure = None
 
     def gh(*args, stdin=None):
@@ -220,7 +221,7 @@ def test_scheduled_reporting_and_retry_fallback(monkeypatch):
             if path.endswith("/runs/42"):
                 return json.dumps(run)
             if "--paginate" in args:
-                return json.dumps(unassigned(html_url="job"))
+                return "\n".join(map(json.dumps, jobs))
             if path.endswith("/annotations"):
                 if failure == "read":
                     raise subprocess.CalledProcessError(1, args)
@@ -254,13 +255,23 @@ def test_scheduled_reporting_and_retry_fallback(monkeypatch):
         report.main()
         assert writes == expected
 
+    # A job hitting its time limit can mark the entire run cancelled even
+    # though Nightly's !cancelled() reporter ran. Preserve that failure.
+    run.update(conclusion="cancelled")
+    jobs[:] = [unassigned(html_url="job", runner_id=7, runner_name="host")]
+    for gate, expected in [("success", ["report"]), ("cancelled", []), ("skipped", [])]:
+        jobs[1:] = [job("report", gate)]
+        writes.clear()
+        monkeypatch.setattr(sys, "argv", first)
+        report.main()
+        assert writes == expected
+
     for override in [
         {"event": "workflow_dispatch"},
         {"head_branch": "topic"},
         {"head_repository": {"full_name": "fork/r"}},
         {"path": ".github/workflows/other.yml"},
         {"status": "queued"},
-        {"conclusion": "cancelled"},
         {"run_attempt": 2},
     ]:
         run = scheduled_run(**override)
@@ -292,8 +303,11 @@ def test_only_first_scheduled_attempt_can_request_a_retry():
     # Every eligible job must cause the dependent reporter to run on a retry.
     dependent = nightly["jobs"]["report"]
     assert {job.split(" / ")[0] for job in report.MACOS_JOBS} <= set(dependent["needs"])
+    assert "!cancelled()" in dependent["if"]
     assert (
-        "github.event_name != 'schedule' || github.run_attempt > 1" in dependent["if"]
+        "github.event_name == 'schedule' && github.run_attempt == 1"
+        in dependent["env"]["DEFER_REPORT"]
     )
+    assert dependent["steps"][-1]["if"] == "env.DEFER_REPORT == 'false'"
     assert dependent["permissions"]["actions"] == "read"
     assert "--first-scheduled-attempt" not in dependent["steps"][-1]["run"]

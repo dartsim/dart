@@ -218,7 +218,6 @@ def main() -> None:
         or args.branch != "main"
         or run["run_attempt"] != 1
         or run["status"] != "completed"
-        or run["conclusion"] == "cancelled"
     ):
         print("Ignoring an ineligible or superseded Nightly run.")
         return
@@ -233,14 +232,18 @@ def main() -> None:
             ".jobs[] | @json",
         ).splitlines()
     ]
-    if (
-        args.first_scheduled_attempt
-        and not args.dry_run
-        and retry_capacity_failure(repo, run, jobs)
-    ):
-        # The rerun includes Nightly's dependent report job, even when a
-        # token-initiated rerun emits no further workflow_run event.
-        return
+    if args.first_scheduled_attempt:
+        # A job timeout can give the run a cancelled conclusion. Nightly's
+        # !cancelled() gate distinguishes that from cancelling the workflow.
+        if run["conclusion"] == "cancelled" and not any(
+            j["name"] == "report" and j["conclusion"] == "success" for j in jobs
+        ):
+            print("Nightly was cancelled before its report job completed.")
+            return
+        if not args.dry_run and retry_capacity_failure(repo, run, jobs):
+            # The dependent report job runs on the retry, even if GitHub
+            # suppresses workflow_run events from token-initiated reruns.
+            return
 
     issues = json.loads(
         gh(
